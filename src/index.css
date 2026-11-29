@@ -1,0 +1,24 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
+  --color-deep: #061a2e;
+  --color-abyss: #0a2540;
+  --color-tide: #11365a;
+  --color-reef: #1d4a73;
+  --color-foam: #d6eef0;
+  --color-mist: #7fa3b8;
+  --color-teal: #2dd4bf;
+  --color-teal-dim: #14a89a;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(1200px 600px at 50% -10%, #0e3a5f 0%, var(--color-deep) 60%);
+  background-attachment: fixed;
+  color: var(--color-foam);
+  min-height: 100vh;
+}
+
+input[type="date"] { color-scheme: dark; }
+:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
