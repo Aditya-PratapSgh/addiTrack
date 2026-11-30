@@ -28,7 +28,7 @@ export async function addTask(title: string, date: string): Promise<Task> {
   return data as Task
 }
 
-export async function updateTask(id: string, patch: Partial<Pick<Task, 'title' | 'completed'>>) {
+export async function updateTask(id: string, patch: Partial<Pick<Task, 'title' | 'completed' | 'task_date'>>) {
   const { error } = await supabase.from('tasks').update(patch).eq('id', id)
   if (error) throw error
 }
@@ -36,4 +36,12 @@ export async function updateTask(id: string, patch: Partial<Pick<Task, 'title' |
 export async function deleteTask(id: string) {
   const { error } = await supabase.from('tasks').delete().eq('id', id)
   if (error) throw error
+}
+
+export async function fetchTasksRange(from: string, to: string): Promise<Task[]> {
+  const { data, error } = await supabase
+    .from('tasks').select('*').gte('task_date', from).lte('task_date', to)
+    .order('task_date', { ascending: true }).order('created_at', { ascending: true })
+  if (error) throw error
+  return data as Task[]
 }

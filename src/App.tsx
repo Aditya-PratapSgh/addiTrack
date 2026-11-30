@@ -50,7 +50,7 @@ export default function App() {
           </button>
         </div>
       </header>
-      <Tracker />
+      <Tracker userId={session.user.id} />
     </Shell>
   )
 }

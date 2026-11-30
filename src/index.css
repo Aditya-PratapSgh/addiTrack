@@ -14,7 +14,7 @@
 
 body {
   margin: 0;
-  background: radial-gradient(1200px 600px at 50% -10%, #0e3a5f 0%, var(--color-deep) 60%);
+  background: radial-gradient(1200px 600px at 50% -10%, var(--color-tide) 0%, var(--color-deep) 60%);
   background-attachment: fixed;
   color: var(--color-foam);
   min-height: 100vh;
@@ -22,3 +22,14 @@ body {
 
 input[type="date"] { color-scheme: dark; }
 :focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+
+:root[data-theme="light"] {
+  --color-deep: #f3f8fa; --color-abyss: #ffffff; --color-tide: #e3f1f4; --color-reef: #c4dde3;
+  --color-foam: #0b2540; --color-mist: #4e6f82; --color-teal: #0d9488; --color-teal-dim: #0f766e;
+}
+:root[data-theme="light"] input[type="date"] { color-scheme: light; }
+
+.field {
+  width: 100%; border-radius: .5rem; background: var(--color-deep);
+  border: 1px solid var(--color-reef); padding: .5rem .75rem; color: var(--color-foam);
+}
