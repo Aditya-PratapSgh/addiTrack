@@ -90,7 +90,7 @@ li.rounded-xl:hover { border-color: color-mix(in srgb, var(--color-teal) 55%, va
 .chip { flex-shrink: 0; border-radius: 9999px; padding: .4rem .95rem; font-size: .8rem; border: 1px solid var(--color-reef); color: var(--color-mist); background: var(--color-abyss); }
 .chip:hover { color: var(--color-foam); border-color: var(--color-teal); }
 .chip.active { background: var(--color-teal); color: var(--color-deep); border-color: var(--color-teal); font-weight: 600; }
-.bottom-nav { position: fixed; inset: auto 0 0 0; z-index: 40; display: flex; justify-content: space-around; padding: .35rem .5rem calc(.35rem + env(safe-area-inset-bottom));
+.bottom-nav { position: fixed; inset: auto 0 0 0; z-index: 40; display: none; justify-content: space-around; padding: .35rem .5rem calc(.35rem + env(safe-area-inset-bottom));
   background: color-mix(in srgb, var(--color-abyss) 94%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--color-reef); }
 .bottom-nav .cat-pill { min-width: 0; flex: 1; padding: .35rem .25rem; font-size: .68rem; border-radius: .75rem; }
 .bottom-nav .cat-pill .ico { font-size: 1.25rem; }
@@ -98,3 +98,5 @@ li.rounded-xl:hover { border-color: color-mix(in srgb, var(--color-teal) 55%, va
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .fade-up { animation: fadeUp .35s ease both; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+
+@media (max-width: 639px) { .bottom-nav { display: flex; } }

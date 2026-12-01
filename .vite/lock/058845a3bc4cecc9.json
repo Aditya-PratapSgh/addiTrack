@@ -1,0 +1,14 @@
+{
+  "command": "dev",
+  "root": "/Users/tusharchauhan/Desktop/additrack",
+  "configFile": null,
+  "mode": "development",
+  "pid": 10865,
+  "startTime": "darwin:Tue Dec  1 06:59:42 2026",
+  "urls": {
+    "local": [
+      "http://localhost:5173/"
+    ],
+    "network": []
+  }
+}

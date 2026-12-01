@@ -23,10 +23,10 @@ export default function App() {
     return (
       <Shell>
         <div className="card mt-10">
-          <h1 className="text-xl font-semibold mb-2">Supabase set up nahi hai</h1>
+          <h1 className="text-xl font-semibold mb-2">Supabase is not configured</h1>
           <p className="text-mist">
-            <code className="text-teal">src/lib/config.ts</code> kholo aur apna Supabase Project URL + anon public key paste karo
-            (Supabase → Project Settings → API), phir save karke dobara deploy karo.
+            Open <code className="text-teal">src/lib/config.ts</code> and paste your Supabase Project URL and anon public key
+            (Supabase → Project Settings → API), then save and redeploy.
           </p>
         </div>
       </Shell>

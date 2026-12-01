@@ -15,9 +15,9 @@ export default class ErrorBoundary extends Component<Props, State> {
     return (
       <div className="card text-center" role="alert">
         <div className="text-4xl mb-2">😕</div>
-        <h3 className="font-semibold text-lg">Is page me problem aa gayi</h3>
+        <h3 className="font-semibold text-lg">Something went wrong on this page</h3>
         <p className="mt-1 text-sm text-mist break-words">{this.state.error.message}</p>
-        <button className="btn-primary mt-4" onClick={() => this.setState({ error: null })}>Dobara try karo</button>
+        <button className="btn-primary mt-4" onClick={() => this.setState({ error: null })}>Try again</button>
       </div>
     )
   }

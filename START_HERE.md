@@ -1,15 +1,12 @@
-# addiTrack: VS Code me kaise chalaye
+# addiTrack: run it in VS Code
 
-1. Is folder ko VS Code me kholo (File -> Open Folder).
-2. Node.js (v20 ya naya) install hona chahiye: https://nodejs.org
-3. Supabase me SQL Editor kholo, `supabase/ALL_IN_ONE.sql` ka poora code paste karke Run karo (sirf ek baar).
-4. `src/lib/config.ts` kholo aur apna Supabase URL + anon public key paste karo
-   (Supabase -> Project Settings -> API).
-5. VS Code ka terminal kholo (Ctrl + `) aur likho:
+1. Open this folder in VS Code (File -> Open Folder). Node.js v20+ must be installed.
+2. Open `src/lib/config.ts` and paste your Supabase Project URL and anon public key (Supabase -> Project Settings -> API).
+3. In the VS Code terminal run:
 
        npm install
        npm run dev
 
-6. Browser me http://localhost:5173 kholo.
-
-Deploy ke liye README.md ka step 4 (Vercel) dekho.
+4. Open http://localhost:5173 and log in. If a yellow "database setup" box appears, click
+   "Copy setup SQL", open the Supabase SQL Editor, paste, and press Run (one time only).
+   You can also run `supabase/ALL_IN_ONE.sql` manually.

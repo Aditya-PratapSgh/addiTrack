@@ -339,3 +339,6 @@ revoke all on function public.create_group(text, text) from public, anon;
 revoke all on function public.join_group(text, text) from public, anon;
 grant execute on function public.create_group(text, text) to authenticated;
 grant execute on function public.join_group(text, text) to authenticated;
+
+-- Make the API see the new tables/columns immediately
+notify pgrst, 'reload schema';
