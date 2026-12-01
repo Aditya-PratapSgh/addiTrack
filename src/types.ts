@@ -4,6 +4,7 @@ export interface Task {
   title: string
   task_date: string // YYYY-MM-DD
   completed: boolean
+  postponed_count: number
   created_at: string
 }
 
@@ -20,12 +21,56 @@ export interface RoadmapItem {
   needs_revision: boolean
   notes: string
   important_points: string
+  position: number
+  revision_count: number
+  next_revision: string | null
+  last_revised: string | null
   created_at: string
 }
+
+export type ThemeId = 'dark-ocean' | 'light-minimal' | 'midnight-amoled' | 'forest' | 'lavender' | 'sunset' | 'system'
+export type AccentId = '' | 'teal' | 'blue' | 'violet' | 'pink' | 'orange' | 'green'
 
 export interface Profile {
   user_id: string
   username: string
-  theme: 'dark' | 'light'
+  theme: ThemeId
+  accent: AccentId
   daily_goal: number
+  weekly_goal: number
+  daily_minutes: number
+}
+
+export interface FocusSession {
+  id: string
+  user_id: string
+  label: string
+  minutes: number
+  completed_at: string
+}
+
+export interface Mistake {
+  id: string; user_id: string; title: string; topic: string; reason: string
+  correct_approach: string; needs_revision: boolean; last_revised: string | null; created_at: string
+}
+export interface Skill {
+  id: string; user_id: string; track: 'DSA' | 'Full Stack'; name: string
+  level: 'Beginner' | 'Intermediate' | 'Advanced'; created_at: string
+}
+export interface Project { id: string; user_id: string; name: string; description: string; created_at: string }
+export type Stage = 'Planning' | 'UI' | 'API' | 'Database' | 'Testing' | 'Deployment'
+export interface ProjectStep {
+  id: string; user_id: string; project_id: string; stage: Stage; title: string; completed: boolean; created_at: string
+}
+
+export interface Resource { id: string; user_id: string; item_id: string; kind: 'link' | 'video' | 'practice'; title: string; url: string; created_at: string }
+export interface MockRound { id: string; user_id: string; total: number; solved: number; minutes: number; created_at: string }
+export interface StudyGroup {
+  id: string; owner_id: string; name: string; goal: string; challenge: string
+  challenge_target: number; invite_code: string; created_at: string
+}
+export interface GroupMember { group_id: string; user_id: string; display_name: string; joined_at: string }
+export interface GroupPost {
+  id: string; group_id: string; user_id: string; author_name: string; kind: 'update' | 'progress'
+  body: string; tasks_done: number | null; week_start: string | null; created_at: string
 }

@@ -3,18 +3,32 @@ import type { Profile } from '../types'
 import { todayYMD } from '../lib/dates'
 import { defaultProfile, getProfile } from '../lib/profile'
 import { fetchTasksByDate } from '../lib/tasks'
+import { applyAppearance } from '../lib/theme'
 import Dashboard from './Dashboard'
 import DayView from './DayView'
 import HistoryView from './HistoryView'
+import CalendarView from './CalendarView'
+import Planner from './Planner'
 import Roadmap from './Roadmap'
+import Revision from './Revision'
+import Focus from './Focus'
+import MockInterview from './MockInterview'
+import Skills from './Skills'
+import Projects from './Projects'
+import Journal from './Journal'
+import Analytics from './Analytics'
 import Progress from './Progress'
+import Groups from './Groups'
 import Settings from './Settings'
 
-const TABS = [
-  ['dashboard', 'Dashboard'], ['day', 'Day'], ['history', 'All days'],
-  ['roadmap', 'Roadmap'], ['progress', 'Progress'], ['settings', 'Settings'],
+const SECTIONS = [
+  { id: 'today', label: 'Today', tabs: [['dashboard', 'Dashboard'], ['day', 'Day'], ['history', 'All days'], ['calendar', 'Calendar'], ['planner', 'Planner']] },
+  { id: 'learn', label: 'Learn', tabs: [['roadmap', 'Roadmap'], ['revision', 'Revision'], ['focus', 'Focus'], ['mock', 'Mock'], ['skills', 'Skills'], ['projects', 'Projects'], ['journal', 'Journal']] },
+  { id: 'insights', label: 'Insights', tabs: [['analytics', 'Analytics'], ['progress', 'Progress']] },
+  { id: 'groups', label: 'Groups', tabs: [['groups', 'Groups']] },
+  { id: 'settings', label: 'Settings', tabs: [['settings', 'Settings']] },
 ] as const
-type Tab = (typeof TABS)[number][0]
+type Tab = (typeof SECTIONS)[number]['tabs'][number][0]
 
 export default function Tracker({ userId }: { userId: string }) {
   const [tab, setTab] = useState<Tab>('dashboard')
@@ -26,7 +40,7 @@ export default function Tracker({ userId }: { userId: string }) {
   }, [userId])
 
   useEffect(() => {
-    if (profile) document.documentElement.dataset.theme = profile.theme
+    if (profile) applyAppearance(profile.theme, profile.accent)
   }, [profile])
 
   const ready = profile !== null
@@ -47,22 +61,39 @@ export default function Tracker({ userId }: { userId: string }) {
   if (!profile) return <p className="text-mist text-center">Loading…</p>
 
   const openDay = (d: string) => { setDate(d); setTab('day') }
+  const section = SECTIONS.find((s) => s.tabs.some((t) => t[0] === tab))!
+  const btn = (active: boolean) => `shrink-0 rounded-lg px-3 py-2 text-sm font-medium ${active ? 'bg-teal text-deep' : 'text-mist hover:text-foam'}`
 
   return (
     <>
-      <nav className="mb-5 flex gap-1 overflow-x-auto rounded-xl bg-abyss border border-reef p-1">
-        {TABS.map(([id, label]) => (
-          <button key={id} onClick={() => setTab(id)}
-            className={`shrink-0 rounded-lg px-3 py-2 text-sm font-medium ${tab === id ? 'bg-teal text-deep' : 'text-mist hover:text-foam'}`}>
-            {label}
-          </button>
-        ))}
+      <nav className="mb-2 flex gap-1 overflow-x-auto rounded-xl bg-abyss border border-reef p-1" aria-label="Sections">
+        {SECTIONS.map((s) => <button key={s.id} onClick={() => setTab(s.tabs[0][0])} className={btn(s.id === section.id)}>{s.label}</button>)}
       </nav>
+      {section.tabs.length > 1 && (
+        <nav className="mb-5 flex gap-1 overflow-x-auto px-1" aria-label={`${section.label} pages`}>
+          {section.tabs.map(([id, label]) => (
+            <button key={id} onClick={() => setTab(id)} className={`shrink-0 rounded-md px-2.5 py-1 text-xs ${tab === id ? 'bg-tide text-teal font-semibold' : 'text-mist hover:text-foam'}`}>{label}</button>
+          ))}
+        </nav>
+      )}
+      {section.tabs.length === 1 && <div className="mb-5" />}
+
       {tab === 'dashboard' && <Dashboard profile={profile} />}
       {tab === 'day' && <DayView date={date} setDate={setDate} />}
       {tab === 'history' && <HistoryView onOpenDay={openDay} />}
+      {tab === 'calendar' && <CalendarView onOpenDay={openDay} />}
+      {tab === 'planner' && <Planner profile={profile} onProfile={setProfile} />}
       {tab === 'roadmap' && <Roadmap />}
+      {tab === 'revision' && <Revision />}
+      {/* Focus stays mounted so the timer keeps running while you switch tabs */}
+      <div className={tab === 'focus' ? '' : 'hidden'}><Focus /></div>
+      {tab === 'mock' && <MockInterview />}
+      {tab === 'skills' && <Skills userId={userId} />}
+      {tab === 'projects' && <Projects />}
+      {tab === 'journal' && <Journal />}
+      {tab === 'analytics' && <Analytics />}
       {tab === 'progress' && <Progress profile={profile} onOpenDay={openDay} />}
+      {tab === 'groups' && <Groups profile={profile} userId={userId} />}
       {tab === 'settings' && <Settings profile={profile} onChange={setProfile} />}
     </>
   )

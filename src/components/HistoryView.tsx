@@ -33,7 +33,7 @@ export default function HistoryView({ onOpenDay }: { onOpenDay: (d: string) => v
   }, [tasks])
 
   if (loading && tasks.length === 0) return <p className="text-mist text-center">Loading history…</p>
-  if (error) return <p className="text-sm text-red-300" role="alert">{error}</p>
+  if (error) return <p className="text-sm text-danger" role="alert">{error}</p>
   if (groups.length === 0) return <p className="text-mist text-center py-6">No tasks yet. Add one from the Day tab.</p>
 
   return (

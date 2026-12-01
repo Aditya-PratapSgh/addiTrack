@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+/* Default colours = "Dark Ocean". Other themes override these variables below. */
 @theme {
   --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
   --color-deep: #061a2e;
@@ -10,7 +11,12 @@
   --color-mist: #7fa3b8;
   --color-teal: #2dd4bf;
   --color-teal-dim: #14a89a;
+  --color-danger: #fca5a5;
+  --color-ok: #34d399;
+  --color-warn: #fbbf24;
 }
+
+:root { color-scheme: dark; }
 
 body {
   margin: 0;
@@ -20,16 +26,36 @@ body {
   min-height: 100vh;
 }
 
-input[type="date"] { color-scheme: dark; }
 :focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
-
-:root[data-theme="light"] {
-  --color-deep: #f3f8fa; --color-abyss: #ffffff; --color-tide: #e3f1f4; --color-reef: #c4dde3;
-  --color-foam: #0b2540; --color-mist: #4e6f82; --color-teal: #0d9488; --color-teal-dim: #0f766e;
-}
-:root[data-theme="light"] input[type="date"] { color-scheme: light; }
 
 .field {
   width: 100%; border-radius: .5rem; background: var(--color-deep);
   border: 1px solid var(--color-reef); padding: .5rem .75rem; color: var(--color-foam);
+}
+
+/* ---- Themes ---- */
+:root[data-theme="light-minimal"], :root[data-theme="lavender"] {
+  color-scheme: light;
+  --color-danger: #b91c1c; --color-ok: #047857; --color-warn: #b45309;
+}
+:root[data-theme="light-minimal"] {
+  --color-deep: #fafafa; --color-abyss: #ffffff; --color-tide: #f0f0f2; --color-reef: #dcdce0;
+  --color-foam: #18181b; --color-mist: #63636d; --color-teal: #0f766e; --color-teal-dim: #115e59;
+}
+:root[data-theme="midnight-amoled"] {
+  --color-deep: #000000; --color-abyss: #0a0a0a; --color-tide: #141414; --color-reef: #2a2a2a;
+  --color-foam: #f1f5f9; --color-mist: #8a94a3; --color-teal: #2dd4bf; --color-teal-dim: #14a89a;
+}
+:root[data-theme="midnight-amoled"] body { background: #000; }
+:root[data-theme="forest"] {
+  --color-deep: #0b1a12; --color-abyss: #12281c; --color-tide: #1a3a28; --color-reef: #2a5740;
+  --color-foam: #def5e4; --color-mist: #8fb59d; --color-teal: #4ade80; --color-teal-dim: #22b05c;
+}
+:root[data-theme="lavender"] {
+  --color-deep: #f6f3ff; --color-abyss: #ffffff; --color-tide: #ece6ff; --color-reef: #d3c8f5;
+  --color-foam: #2e1065; --color-mist: #6b5b95; --color-teal: #7c3aed; --color-teal-dim: #6d28d9;
+}
+:root[data-theme="sunset"] {
+  --color-deep: #1c1022; --color-abyss: #2a1630; --color-tide: #3b1f3f; --color-reef: #5a2f52;
+  --color-foam: #ffe9dc; --color-mist: #d6a79a; --color-teal: #fb923c; --color-teal-dim: #ea7a1f;
 }

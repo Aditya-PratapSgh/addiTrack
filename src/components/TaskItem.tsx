@@ -48,7 +48,7 @@ export default function TaskItem({ task, onToggle, onRename, onDelete }: Props) 
           <button onClick={() => setEditing(true)} className="rounded-md px-2 py-1 text-mist hover:text-teal">Edit</button>
           <button
             onClick={() => { if (confirm('Delete this task permanently?')) onDelete(task) }}
-            className="rounded-md px-2 py-1 text-mist hover:text-red-300"
+            className="rounded-md px-2 py-1 text-mist hover:text-danger"
           >
             Delete
           </button>

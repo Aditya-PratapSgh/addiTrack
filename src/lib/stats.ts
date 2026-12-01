@@ -23,3 +23,14 @@ export function calcStreak(m: Map<string, DayCount>, goal: number, today: string
   while (ok(d)) { n++; d = shiftDay(d, -1) }
   return n
 }
+
+export function longestStreak(m: Map<string, DayCount>, goal: number): number {
+  const days = [...m.entries()].filter(([, c]) => c.done >= goal).map(([d]) => d).sort()
+  let best = 0, run = 0, prev = ''
+  for (const d of days) {
+    run = prev && shiftDay(prev, 1) === d ? run + 1 : 1
+    best = Math.max(best, run)
+    prev = d
+  }
+  return best
+}

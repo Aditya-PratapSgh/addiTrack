@@ -3,6 +3,7 @@ import type { Profile, Task } from '../types'
 import { fetchTasksRange } from '../lib/tasks'
 import { shiftDay, toYMD, todayYMD } from '../lib/dates'
 import { byDate } from '../lib/stats'
+import Milestones from './Milestones'
 
 export default function Progress({ profile, onOpenDay }: { profile: Profile; onOpenDay: (d: string) => void }) {
   const today = todayYMD()
@@ -32,7 +33,7 @@ export default function Progress({ profile, onOpenDay }: { profile: Profile; onO
 
   return (
     <section className="space-y-5">
-      {error && <p className="text-sm text-red-300" role="alert">{error}</p>}
+      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
 
       <div className="rounded-2xl bg-abyss border border-reef p-4">
         <div className="flex items-center justify-between mb-3">
@@ -87,6 +88,7 @@ export default function Progress({ profile, onOpenDay }: { profile: Profile; onO
           })}
         </div>
       </div>
+      <Milestones profile={profile} />
     </section>
   )
 }

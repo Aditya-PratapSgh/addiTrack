@@ -102,7 +102,7 @@ export default function DayView({ date, setDate }: { date: string; setDate: (d: 
         </button>
       </form>
 
-      {error && <p className="text-sm text-red-300" role="alert">{error}</p>}
+      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
 
       {loading ? (
         <p className="text-mist text-center">Loading tasks…</p>

@@ -33,3 +33,8 @@ export function relativeLabel(s: string): string {
   if (s === shiftDay(today, 1)) return 'Tomorrow'
   return ''
 }
+
+// Monday of the week that contains date s (weeks run Monday to Sunday)
+export function mondayOf(s: string): string {
+  return shiftDay(s, -((parseYMD(s).getDay() + 6) % 7))
+}

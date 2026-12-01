@@ -36,7 +36,7 @@ export default function Dashboard({ profile }: { profile: Profile }) {
         <h2 className="text-xl font-semibold">Hi{profile.username ? `, ${profile.username}` : ''} 👋</h2>
         <p className="text-sm text-mist">{prettyDate(today)}</p>
       </div>
-      {error && <p className="text-sm text-red-300" role="alert">{error}</p>}
+      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
 
       <div className="rounded-2xl bg-abyss border border-reef p-4">
         <div className="flex justify-between text-sm mb-2">
@@ -77,7 +77,7 @@ export default function Dashboard({ profile }: { profile: Profile }) {
                   <div className="text-xs text-mist">{t.task_date}</div>
                 </div>
                 <button onClick={() => patch(t, { completed: true })} className="text-sm text-teal">Done</button>
-                <button onClick={() => patch(t, { task_date: today })} className="text-sm text-mist hover:text-teal">Move to today</button>
+                <button onClick={() => patch(t, { task_date: today, postponed_count: t.postponed_count + 1 })} className="text-sm text-mist hover:text-teal">Move to today</button>
               </li>
             ))}
           </ul>

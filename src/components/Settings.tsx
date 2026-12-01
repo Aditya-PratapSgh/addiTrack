@@ -2,6 +2,9 @@ import { useState } from 'react'
 import type { Profile } from '../types'
 import { saveProfile } from '../lib/profile'
 import { supabase } from '../lib/supabase'
+import { applyAppearance } from '../lib/theme'
+import ExportBackup from './ExportBackup'
+import Appearance from './Appearance'
 
 export default function Settings({ profile, onChange }: { profile: Profile; onChange: (p: Profile) => void }) {
   const [username, setUsername] = useState(profile.username)
@@ -10,8 +13,16 @@ export default function Settings({ profile, onChange }: { profile: Profile; onCh
   const [msg, setMsg] = useState('')
   const [reminders, setReminders] = useState(localStorage.getItem('additrack_reminders') === '1')
 
-  async function save(p: Profile) {
-    try { await saveProfile(p); onChange(p); setMsg('Saved ✓') } catch (e) { setMsg((e as Error).message) }
+  async function save(p: Profile): Promise<boolean> {
+    try { await saveProfile(p); onChange(p); setMsg('Saved ✓'); return true }
+    catch (e) { setMsg((e as Error).message); return false }
+  }
+
+  // Preview instantly; if saving fails (e.g. schema_v4.sql not run yet) go back to the old look.
+  async function pickAppearance(patch: Partial<Profile>) {
+    const next = { ...profile, ...patch }
+    applyAppearance(next.theme, next.accent)
+    if (!(await save(next))) applyAppearance(profile.theme, profile.accent)
   }
 
   async function toggleReminders(on: boolean) {
@@ -44,15 +55,17 @@ export default function Settings({ profile, onChange }: { profile: Profile; onCh
           className="rounded-lg bg-teal px-4 py-2 font-semibold text-deep">Save</button>
       </div>
 
+      <Appearance profile={profile} onPick={pickAppearance} />
+
       <div className="rounded-2xl bg-abyss border border-reef p-4 space-y-3">
-        <h3 className="font-semibold">Preferences</h3>
-        <button onClick={() => save({ ...profile, theme: profile.theme === 'dark' ? 'light' : 'dark' })}
-          className="rounded-lg border border-reef px-4 py-2 text-sm">Theme: {profile.theme === 'dark' ? 'Dark Ocean 🌊' : 'Light ☀️'} (tap to switch)</button>
+        <h3 className="font-semibold">Reminders</h3>
         <label className="flex items-center gap-2 text-sm cursor-pointer">
           <input type="checkbox" checked={reminders} onChange={(e) => toggleReminders(e.target.checked)} className="accent-teal" />
           Browser reminder for pending tasks (shows when you open the site)
         </label>
       </div>
+
+      <ExportBackup />
 
       <form onSubmit={changePassword} className="rounded-2xl bg-abyss border border-reef p-4 space-y-3">
         <h3 className="font-semibold">Account</h3>

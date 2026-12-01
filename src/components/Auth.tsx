@@ -50,7 +50,7 @@ export default function Auth() {
           />
         </label>
 
-        {error && <p className="text-sm text-red-300" role="alert">{error}</p>}
+        {error && <p className="text-sm text-danger" role="alert">{error}</p>}
         {info && <p className="text-sm text-teal">{info}</p>}
 
         <button
