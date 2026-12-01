@@ -5,6 +5,26 @@ import { shiftDay, todayYMD } from '../lib/dates'
 
 const INTERVALS = [1, 3, 7, 14, 30, 60] // days until next revision (spaced repetition)
 
+function Card({ it, onRevised, onPatch }: { it: RoadmapItem; onRevised: (i: RoadmapItem) => void; onPatch: (i: RoadmapItem, p: ItemPatch) => void }) {
+  return (
+    <li className="rounded-xl bg-abyss border border-reef p-3 space-y-2">
+      <div>
+        <div className="break-words">{it.title}</div>
+        <div className="text-xs text-mist">{it.track} · Day {it.day_no} · revised {it.revision_count}×</div>
+        {it.important_points && <p className="mt-1 text-sm text-mist whitespace-pre-wrap">{it.important_points}</p>}
+      </div>
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <button onClick={() => onRevised(it)} className="rounded-lg bg-teal px-3 py-1.5 font-semibold text-deep">Revised ✓</button>
+        <label className="flex items-center gap-1.5 text-mist">Next:
+          <input type="date" value={it.next_revision ?? ''} onChange={(e) => e.target.value && onPatch(it, { next_revision: e.target.value })}
+            className="field !w-auto !py-1" />
+        </label>
+        <button onClick={() => onPatch(it, { needs_revision: false })} className="ml-auto text-mist hover:text-danger">Remove</button>
+      </div>
+    </li>
+  )
+}
+
 export default function Revision() {
   const today = todayYMD()
   const [items, setItems] = useState<RoadmapItem[]>([])
@@ -32,24 +52,6 @@ export default function Revision() {
     .sort((a, b) => a.next_revision!.localeCompare(b.next_revision!))
   const candidates = items.filter((i) => i.completed && !i.needs_revision)
 
-  const Card = ({ it }: { it: RoadmapItem }) => (
-    <li className="rounded-xl bg-abyss border border-reef p-3 space-y-2">
-      <div>
-        <div className="break-words">{it.title}</div>
-        <div className="text-xs text-mist">{it.track} · Day {it.day_no} · revised {it.revision_count}×</div>
-        {it.important_points && <p className="mt-1 text-sm text-mist whitespace-pre-wrap">{it.important_points}</p>}
-      </div>
-      <div className="flex flex-wrap items-center gap-3 text-sm">
-        <button onClick={() => revised(it)} className="rounded-lg bg-teal px-3 py-1.5 font-semibold text-deep">Revised ✓</button>
-        <label className="flex items-center gap-1.5 text-mist">Next:
-          <input type="date" value={it.next_revision ?? ''} onChange={(e) => e.target.value && patch(it, { next_revision: e.target.value })}
-            className="field !w-auto !py-1" />
-        </label>
-        <button onClick={() => patch(it, { needs_revision: false })} className="ml-auto text-mist hover:text-danger">Remove</button>
-      </div>
-    </li>
-  )
-
   if (loading) return <p className="text-mist text-center">Loading…</p>
   return (
     <section className="space-y-5">
@@ -58,13 +60,13 @@ export default function Revision() {
 
       <div>
         <h3 className="font-semibold mb-2">Due now <span className="text-teal">({due.length})</span></h3>
-        {due.length === 0 ? <p className="text-sm text-mist">Nothing due. 🎉</p> : <ul className="space-y-2">{due.map((i) => <Card key={i.id} it={i} />)}</ul>}
+        {due.length === 0 ? <p className="text-sm text-mist">Nothing due. 🎉</p> : <ul className="space-y-2">{due.map((i) => <Card key={i.id} it={i} onRevised={revised} onPatch={patch} />)}</ul>}
       </div>
 
       {upcoming.length > 0 && (
         <div>
           <h3 className="font-semibold mb-2">Upcoming</h3>
-          <ul className="space-y-2">{upcoming.map((i) => <Card key={i.id} it={i} />)}</ul>
+          <ul className="space-y-2">{upcoming.map((i) => <Card key={i.id} it={i} onRevised={revised} onPatch={patch} />)}</ul>
         </div>
       )}
 

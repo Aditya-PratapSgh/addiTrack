@@ -59,3 +59,42 @@ body {
   --color-deep: #1c1022; --color-abyss: #2a1630; --color-tide: #3b1f3f; --color-reef: #5a2f52;
   --color-foam: #ffe9dc; --color-mist: #d6a79a; --color-teal: #fb923c; --color-teal-dim: #ea7a1f;
 }
+
+/* ================= Store-style design system ================= */
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+button, select, summary, label[class*="cursor-pointer"] { cursor: pointer; }
+button { transition: transform .12s ease, background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease; }
+button:not(:disabled):active { transform: scale(.97); }
+button:disabled { cursor: not-allowed; }
+.field { transition: border-color .15s ease, box-shadow .15s ease; }
+.field:focus { border-color: var(--color-teal); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-teal) 25%, transparent); outline: none; }
+
+.card { border-radius: 1rem; background: var(--color-abyss); border: 1px solid var(--color-reef); padding: 1.25rem; box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+section > .rounded-2xl, section > div > .rounded-2xl { box-shadow: 0 1px 2px rgb(0 0 0 / .08); transition: box-shadow .2s ease, border-color .2s ease; }
+section > .rounded-2xl:hover { box-shadow: 0 8px 24px rgb(0 0 0 / .14); }
+li.rounded-xl { transition: border-color .15s ease, transform .15s ease; }
+li.rounded-xl:hover { border-color: color-mix(in srgb, var(--color-teal) 55%, var(--color-reef)); }
+
+.btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; border-radius: .75rem; padding: .7rem 1.25rem; font-weight: 600;
+  color: var(--color-deep); background: linear-gradient(135deg, var(--color-teal), var(--color-teal-dim)); box-shadow: 0 4px 14px color-mix(in srgb, var(--color-teal) 35%, transparent); }
+.btn-primary:not(:disabled):hover { filter: brightness(1.08); box-shadow: 0 6px 20px color-mix(in srgb, var(--color-teal) 45%, transparent); }
+.btn-primary:disabled { opacity: .6; }
+.btn-ghost { display: inline-flex; align-items: center; justify-content: center; border-radius: .75rem; padding: .55rem 1rem; font-size: .875rem; color: var(--color-foam); border: 1px solid var(--color-reef); background: transparent; }
+.btn-ghost:not(:disabled):hover { border-color: var(--color-teal); color: var(--color-teal); }
+
+.topbar { position: sticky; top: 0; z-index: 30; backdrop-filter: blur(12px); background: color-mix(in srgb, var(--color-deep) 82%, transparent); border-bottom: 1px solid var(--color-reef); }
+.cat-pill { display: flex; flex-direction: column; align-items: center; gap: .15rem; min-width: 4.5rem; border-radius: 1rem; padding: .55rem .75rem; font-size: .75rem; font-weight: 500; color: var(--color-mist); border: 1px solid transparent; }
+.cat-pill .ico { font-size: 1.35rem; line-height: 1; }
+.cat-pill:hover { color: var(--color-foam); background: var(--color-tide); }
+.cat-pill.active { color: var(--color-teal); background: var(--color-tide); border-color: var(--color-teal); }
+.chip { flex-shrink: 0; border-radius: 9999px; padding: .4rem .95rem; font-size: .8rem; border: 1px solid var(--color-reef); color: var(--color-mist); background: var(--color-abyss); }
+.chip:hover { color: var(--color-foam); border-color: var(--color-teal); }
+.chip.active { background: var(--color-teal); color: var(--color-deep); border-color: var(--color-teal); font-weight: 600; }
+.bottom-nav { position: fixed; inset: auto 0 0 0; z-index: 40; display: flex; justify-content: space-around; padding: .35rem .5rem calc(.35rem + env(safe-area-inset-bottom));
+  background: color-mix(in srgb, var(--color-abyss) 94%, transparent); backdrop-filter: blur(12px); border-top: 1px solid var(--color-reef); }
+.bottom-nav .cat-pill { min-width: 0; flex: 1; padding: .35rem .25rem; font-size: .68rem; border-radius: .75rem; }
+.bottom-nav .cat-pill .ico { font-size: 1.25rem; }
+.hero-glow { background: radial-gradient(600px 300px at 20% 0%, color-mix(in srgb, var(--color-teal) 22%, transparent), transparent 70%); }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.fade-up { animation: fadeUp .35s ease both; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }

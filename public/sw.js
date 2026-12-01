@@ -1,6 +1,6 @@
 // Minimal service worker: makes the app installable and loads the app shell fast.
 // It never caches Supabase calls (different origin), so your data is always live.
-const CACHE = 'additrack-v1'
+const CACHE = 'additrack-v2'
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.add('/')).then(() => self.skipWaiting()))

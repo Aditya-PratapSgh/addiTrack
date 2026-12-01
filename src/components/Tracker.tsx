@@ -20,13 +20,15 @@ import Analytics from './Analytics'
 import Progress from './Progress'
 import Groups from './Groups'
 import Settings from './Settings'
+import ErrorBoundary from './ErrorBoundary'
+import SetupCheck from './SetupCheck'
 
 const SECTIONS = [
-  { id: 'today', label: 'Today', tabs: [['dashboard', 'Dashboard'], ['day', 'Day'], ['history', 'All days'], ['calendar', 'Calendar'], ['planner', 'Planner']] },
-  { id: 'learn', label: 'Learn', tabs: [['roadmap', 'Roadmap'], ['revision', 'Revision'], ['focus', 'Focus'], ['mock', 'Mock'], ['skills', 'Skills'], ['projects', 'Projects'], ['journal', 'Journal']] },
-  { id: 'insights', label: 'Insights', tabs: [['analytics', 'Analytics'], ['progress', 'Progress']] },
-  { id: 'groups', label: 'Groups', tabs: [['groups', 'Groups']] },
-  { id: 'settings', label: 'Settings', tabs: [['settings', 'Settings']] },
+  { id: 'today', label: 'Today', icon: '🏠', tabs: [['dashboard', 'Dashboard'], ['day', 'Day'], ['history', 'All days'], ['calendar', 'Calendar'], ['planner', 'Planner']] },
+  { id: 'learn', label: 'Learn', icon: '📚', tabs: [['roadmap', 'Roadmap'], ['revision', 'Revision'], ['focus', 'Focus'], ['mock', 'Mock'], ['skills', 'Skills'], ['projects', 'Projects'], ['journal', 'Journal']] },
+  { id: 'insights', label: 'Insights', icon: '📊', tabs: [['analytics', 'Analytics'], ['progress', 'Progress']] },
+  { id: 'groups', label: 'Groups', icon: '👥', tabs: [['groups', 'Groups']] },
+  { id: 'settings', label: 'Settings', icon: '⚙️', tabs: [['settings', 'Settings']] },
 ] as const
 type Tab = (typeof SECTIONS)[number]['tabs'][number][0]
 
@@ -58,43 +60,54 @@ export default function Tracker({ userId }: { userId: string }) {
     }).catch(() => {})
   }, [ready])
 
-  if (!profile) return <p className="text-mist text-center">Loading…</p>
+  if (!profile) return <p className="text-mist text-center mt-24 animate-pulse">Loading…</p>
 
-  const openDay = (d: string) => { setDate(d); setTab('day') }
+  const openDay = (d: string) => { setDate(d); setTab('day'); window.scrollTo({ top: 0, behavior: 'smooth' }) }
   const section = SECTIONS.find((s) => s.tabs.some((t) => t[0] === tab))!
-  const btn = (active: boolean) => `shrink-0 rounded-lg px-3 py-2 text-sm font-medium ${active ? 'bg-teal text-deep' : 'text-mist hover:text-foam'}`
+  const goSection = (first: Tab) => { setTab(first); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+  const pills = SECTIONS.map((s) => (
+    <button key={s.id} onClick={() => goSection(s.tabs[0][0])} aria-current={s.id === section.id ? 'page' : undefined}
+      className={`cat-pill ${s.id === section.id ? 'active' : ''}`}>
+      <span className="ico" aria-hidden>{s.icon}</span>{s.label}
+    </button>
+  ))
 
   return (
     <>
-      <nav className="mb-2 flex gap-1 overflow-x-auto rounded-xl bg-abyss border border-reef p-1" aria-label="Sections">
-        {SECTIONS.map((s) => <button key={s.id} onClick={() => setTab(s.tabs[0][0])} className={btn(s.id === section.id)}>{s.label}</button>)}
-      </nav>
+      <SetupCheck />
+      <nav className="mb-3 hidden justify-between gap-2 sm:flex" aria-label="Sections">{pills}</nav>
+      <nav className="bottom-nav sm:hidden" aria-label="Sections">{pills}</nav>
+
       {section.tabs.length > 1 && (
-        <nav className="mb-5 flex gap-1 overflow-x-auto px-1" aria-label={`${section.label} pages`}>
+        <nav className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1" aria-label={`${section.label} pages`}>
           {section.tabs.map(([id, label]) => (
-            <button key={id} onClick={() => setTab(id)} className={`shrink-0 rounded-md px-2.5 py-1 text-xs ${tab === id ? 'bg-tide text-teal font-semibold' : 'text-mist hover:text-foam'}`}>{label}</button>
+            <button key={id} onClick={() => setTab(id)} className={`chip ${tab === id ? 'active' : ''}`}>{label}</button>
           ))}
         </nav>
       )}
-      {section.tabs.length === 1 && <div className="mb-5" />}
+      {section.tabs.length === 1 && <div className="mb-3" />}
 
-      {tab === 'dashboard' && <Dashboard profile={profile} />}
-      {tab === 'day' && <DayView date={date} setDate={setDate} />}
-      {tab === 'history' && <HistoryView onOpenDay={openDay} />}
-      {tab === 'calendar' && <CalendarView onOpenDay={openDay} />}
-      {tab === 'planner' && <Planner profile={profile} onProfile={setProfile} />}
-      {tab === 'roadmap' && <Roadmap />}
-      {tab === 'revision' && <Revision />}
-      {/* Focus stays mounted so the timer keeps running while you switch tabs */}
-      <div className={tab === 'focus' ? '' : 'hidden'}><Focus /></div>
-      {tab === 'mock' && <MockInterview />}
-      {tab === 'skills' && <Skills userId={userId} />}
-      {tab === 'projects' && <Projects />}
-      {tab === 'journal' && <Journal />}
-      {tab === 'analytics' && <Analytics />}
-      {tab === 'progress' && <Progress profile={profile} onOpenDay={openDay} />}
-      {tab === 'groups' && <Groups profile={profile} userId={userId} />}
-      {tab === 'settings' && <Settings profile={profile} onChange={setProfile} />}
+      <div key={tab === 'focus' ? 'focus' : tab} className="fade-up">
+        <ErrorBoundary resetKey={tab}>
+          {tab === 'dashboard' && <Dashboard profile={profile} />}
+          {tab === 'day' && <DayView date={date} setDate={setDate} />}
+          {tab === 'history' && <HistoryView onOpenDay={openDay} />}
+          {tab === 'calendar' && <CalendarView onOpenDay={openDay} />}
+          {tab === 'planner' && <Planner profile={profile} onProfile={setProfile} />}
+          {tab === 'roadmap' && <Roadmap />}
+          {tab === 'revision' && <Revision />}
+          {tab === 'mock' && <MockInterview />}
+          {tab === 'skills' && <Skills userId={userId} />}
+          {tab === 'projects' && <Projects />}
+          {tab === 'journal' && <Journal />}
+          {tab === 'analytics' && <Analytics />}
+          {tab === 'progress' && <Progress profile={profile} onOpenDay={openDay} />}
+          {tab === 'groups' && <Groups profile={profile} userId={userId} />}
+          {tab === 'settings' && <Settings profile={profile} onChange={setProfile} />}
+        </ErrorBoundary>
+      </div>
+      {/* Focus stays mounted (outside the keyed wrapper) so the timer keeps running while you switch tabs */}
+      <div className={tab === 'focus' ? 'fade-up' : 'hidden'}><ErrorBoundary><Focus /></ErrorBoundary></div>
     </>
   )
 }

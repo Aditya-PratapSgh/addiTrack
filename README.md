@@ -3,6 +3,8 @@
 A simple daily task tracker. React + Vite + TypeScript + Tailwind CSS, with Supabase (Auth + PostgreSQL + Row Level Security).
 
 ## 1. Create the Supabase project
+> **Easy way:** SQL Editor me `supabase/ALL_IN_ONE.sql` ka poora code ek baar paste karke Run karo. Isme saare schema (steps 2 to 6) aa jate hain aur dobara run karna safe hai. Phir sirf step 7 karo.
+
 1. Go to https://supabase.com, sign in, click **New project**, pick a name, a database password and a region.
 2. Open **SQL Editor -> New query**, paste everything from `supabase/schema.sql`, click **Run**. This creates the `tasks` table and the RLS policies.
 3. Run `supabase/schema_v2.sql` the same way (adds profile + roadmap tables).
