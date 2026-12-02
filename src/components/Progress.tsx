@@ -4,6 +4,7 @@ import { fetchTasksRange } from '../lib/tasks'
 import { shiftDay, toYMD, todayYMD } from '../lib/dates'
 import { byDate } from '../lib/stats'
 import Milestones from './Milestones'
+import ErrorNote from './ErrorNote'
 
 export default function Progress({ profile, onOpenDay }: { profile: Profile; onOpenDay: (d: string) => void }) {
   const today = todayYMD()
@@ -33,7 +34,7 @@ export default function Progress({ profile, onOpenDay }: { profile: Profile; onO
 
   return (
     <section className="space-y-5">
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {error && <ErrorNote message={error} />}
 
       <div className="rounded-2xl bg-abyss border border-reef p-4">
         <div className="flex items-center justify-between mb-3">

@@ -4,6 +4,10 @@ import { saveProfile } from '../lib/profile'
 import { supabase } from '../lib/supabase'
 import { applyAppearance } from '../lib/theme'
 import ExportBackup from './ExportBackup'
+import TextSize from './TextSize'
+import { useToast } from './Toast'
+import { askNotificationPermission, getReminder, isPaused, pauseUntil, setReminder, showReminder, type ReminderPrefs } from '../lib/reminders'
+import { todayYMD } from '../lib/dates'
 import Appearance from './Appearance'
 
 export default function Settings({ profile, onChange }: { profile: Profile; onChange: (p: Profile) => void }) {
@@ -11,7 +15,8 @@ export default function Settings({ profile, onChange }: { profile: Profile; onCh
   const [goal, setGoal] = useState(String(profile.daily_goal))
   const [pw, setPw] = useState('')
   const [msg, setMsg] = useState('')
-  const [reminders, setReminders] = useState(localStorage.getItem('additrack_reminders') === '1')
+  const toast = useToast()
+  const [rem, setRem] = useState<ReminderPrefs>(getReminder())
 
   async function save(p: Profile): Promise<boolean> {
     try { await saveProfile(p); onChange(p); setMsg('Saved ✓'); return true }
@@ -25,14 +30,16 @@ export default function Settings({ profile, onChange }: { profile: Profile; onCh
     if (!(await save(next))) applyAppearance(profile.theme, profile.accent)
   }
 
+  function saveRem(p: ReminderPrefs) { setReminder(p); setRem(p) }
   async function toggleReminders(on: boolean) {
     if (on) {
-      if (!('Notification' in window)) return setMsg('This browser does not support notifications.')
-      if ((await Notification.requestPermission()) !== 'granted') return setMsg('Notification permission was denied.')
+      const r = await askNotificationPermission()
+      if (r === 'unsupported') setMsg('This browser cannot show notifications. You will see a message inside addiTrack instead.')
+      else if (r === 'denied') setMsg('Notifications are blocked in your browser settings. You will see a message inside addiTrack instead.')
     }
-    localStorage.setItem('additrack_reminders', on ? '1' : '0')
-    setReminders(on)
+    saveRem({ ...rem, enabled: on })
   }
+  const paused = isPaused(rem, todayYMD())
 
   async function changePassword(e: React.FormEvent) {
     e.preventDefault()
@@ -60,10 +67,27 @@ export default function Settings({ profile, onChange }: { profile: Profile; onCh
       <div className="rounded-2xl bg-abyss border border-reef p-4 space-y-3">
         <h3 className="font-semibold">Reminders</h3>
         <label className="flex items-center gap-2 text-sm cursor-pointer">
-          <input type="checkbox" checked={reminders} onChange={(e) => toggleReminders(e.target.checked)} className="accent-teal" />
-          Browser reminder for pending tasks (shows when you open the site)
+          <input type="checkbox" checked={rem.enabled} onChange={(e) => toggleReminders(e.target.checked)} className="accent-teal" />
+          Remind me about pending tasks
         </label>
+        <label className="block text-sm text-mist">Reminder time
+          <input type="time" value={rem.time} onChange={(e) => e.target.value && saveRem({ ...rem, time: e.target.value })} className="field mt-1 !w-auto" />
+        </label>
+        <div className="flex flex-wrap items-center gap-2 text-sm" role="group" aria-label="Pause reminders">
+          <span className="text-mist">Pause:</span>
+          <button className="chip" onClick={() => saveRem({ ...rem, pausedUntil: pauseUntil(1) })}>Today</button>
+          <button className="chip" onClick={() => saveRem({ ...rem, pausedUntil: pauseUntil(3) })}>3 days</button>
+          <button className="chip" onClick={() => saveRem({ ...rem, pausedUntil: pauseUntil(7) })}>1 week</button>
+          {paused && <button className="chip active" onClick={() => saveRem({ ...rem, pausedUntil: '' })}>Resume</button>}
+        </div>
+        <p className="text-sm" role="status">
+          {!rem.enabled ? 'Reminders are off.' : paused ? `Paused until the end of ${rem.pausedUntil}.` : `You will be reminded at ${rem.time} if tasks are pending.`}
+        </p>
+        <button className="btn-ghost" onClick={() => showReminder('This is a test reminder from addiTrack.', toast)}>Send a test reminder</button>
+        <p className="text-xs text-mist">Reminders appear while addiTrack is open (in a browser tab or as an installed app). A website cannot wake up when it is fully closed.</p>
       </div>
+
+      <TextSize />
 
       <ExportBackup />
 

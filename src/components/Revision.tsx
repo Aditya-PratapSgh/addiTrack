@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { RoadmapItem } from '../types'
 import { fetchAllItems, updateItem, type ItemPatch } from '../lib/roadmap'
 import { shiftDay, todayYMD } from '../lib/dates'
+import ErrorNote from './ErrorNote'
 
 const INTERVALS = [1, 3, 7, 14, 30, 60] // days until next revision (spaced repetition)
 
@@ -55,7 +56,7 @@ export default function Revision() {
   if (loading) return <p className="text-mist text-center">Loading…</p>
   return (
     <section className="space-y-5">
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {error && <ErrorNote message={error} />}
       <p className="text-sm text-mist">Mark a topic "Revised" and it comes back after 1, 3, 7, 14, 30, then 60 days. Or pick your own date.</p>
 
       <div>

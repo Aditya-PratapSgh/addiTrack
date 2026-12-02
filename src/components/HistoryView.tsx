@@ -1,16 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Task } from '../types'
-import { fetchRecentTasks } from '../lib/tasks'
-import { prettyDate, relativeLabel } from '../lib/dates'
+import { fetchOldCompleted, fetchRecentTasks, setArchived } from '../lib/tasks'
+import { prettyDate, relativeLabel, shiftDay, todayYMD } from '../lib/dates'
 import { countTasks } from './Stats'
+import EmptyState from './EmptyState'
+import ErrorNote from './ErrorNote'
+import { useToast } from './Toast'
 
 const PAGE = 500
 
 export default function HistoryView({ onOpenDay }: { onOpenDay: (d: string) => void }) {
+  const toast = useToast()
   const [limit, setLimit] = useState(PAGE)
   const [tasks, setTasks] = useState<Task[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [reload, setReload] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -20,7 +25,7 @@ export default function HistoryView({ onOpenDay }: { onOpenDay: (d: string) => v
       .catch((e) => { if (!cancelled) setError(e.message) })
       .finally(() => { if (!cancelled) setLoading(false) })
     return () => { cancelled = true }
-  }, [limit])
+  }, [limit, reload])
 
   const groups = useMemo(() => {
     const map = new Map<string, Task[]>()
@@ -32,12 +37,26 @@ export default function HistoryView({ onOpenDay }: { onOpenDay: (d: string) => v
     return [...map.entries()] // already sorted newest date first by the query
   }, [tasks])
 
+  async function archiveOld() {
+    try {
+      const old = await fetchOldCompleted(shiftDay(todayYMD(), -7))
+      if (old.length === 0) return toast('No completed tasks older than 7 days.')
+      const ids = old.map((t) => t.id)
+      await setArchived(ids, true)
+      setReload((k) => k + 1)
+      toast(`Archived ${ids.length} old completed task${ids.length > 1 ? 's' : ''}`, async () => { await setArchived(ids, false); setReload((k) => k + 1) })
+    } catch (e) { setError((e as Error).message) }
+  }
+
   if (loading && tasks.length === 0) return <p className="text-mist text-center">Loading history…</p>
-  if (error) return <p className="text-sm text-danger" role="alert">{error}</p>
-  if (groups.length === 0) return <p className="text-mist text-center py-6">No tasks yet. Add one from the Day tab.</p>
+  if (error) return <ErrorNote message={error} onRetry={() => setReload((k) => k + 1)} />
+  if (groups.length === 0) return <EmptyState icon="📅" title="No tasks yet" hint="Your days will appear here once you add tasks. Use the ＋ button to add your first one." />
 
   return (
     <section className="space-y-3">
+      <div className="flex justify-end">
+        <button onClick={archiveOld} className="btn-ghost">🗄️ Archive old completed tasks</button>
+      </div>
       {groups.map(([date, list]) => {
         const c = countTasks(list)
         const label = relativeLabel(date)
@@ -56,7 +75,7 @@ export default function HistoryView({ onOpenDay }: { onOpenDay: (d: string) => v
             <ul className="mt-3 space-y-1.5">
               {list.map((t) => (
                 <li key={t.id} className="flex items-center gap-2 text-sm">
-                  <span className={t.completed ? 'text-teal' : 'text-mist'}>{t.completed ? '✓' : '○'}</span>
+                  <span className={t.completed ? 'text-teal' : 'text-mist'} aria-hidden>{t.completed ? '✓' : '○'}</span>
                   <span className={t.completed ? 'line-through text-mist' : ''}>{t.title}</span>
                 </li>
               ))}

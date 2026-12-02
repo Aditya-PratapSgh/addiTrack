@@ -4,6 +4,7 @@ import { addTask, fetchTasksRange, updateTask } from '../lib/tasks'
 import { fetchAllItems } from '../lib/roadmap'
 import { saveProfile } from '../lib/profile'
 import { mondayOf, prettyDate, shiftDay, todayYMD } from '../lib/dates'
+import ErrorNote from './ErrorNote'
 
 interface PlanItem { title: string; task?: Task }
 
@@ -29,7 +30,7 @@ export default function Planner({ profile, onProfile }: { profile: Profile; onPr
   const weekDays = Array.from({ length: 7 }, (_, i) => shiftDay(mondayOf(today), i))
   const weekDone = tasks.filter((t) => weekDays.includes(t.task_date) && t.completed).length
   const goal = profile.weekly_goal
-  const missed = tasks.filter((t) => t.task_date < today && !t.completed)
+  const missed = tasks.filter((t) => t.task_date < today && !t.completed && !t.archived)
 
   async function saveGoals() {
     const p = { ...profile, weekly_goal: Math.min(300, Math.max(1, parseInt(weekly) || 15)), daily_minutes: Math.min(960, Math.max(15, parseInt(minutes) || 120)) }
@@ -42,7 +43,7 @@ export default function Planner({ profile, onProfile }: { profile: Profile; onPr
     const days = Array.from({ length: 7 }, (_, i) => shiftDay(today, i))
     const inWindow = tasks.filter((t) => days.includes(t.task_date))
     const load: Record<string, number> = {}
-    days.forEach((d) => { load[d] = tasks.filter((t) => t.task_date === d).length })
+    days.forEach((d) => { load[d] = tasks.filter((t) => t.task_date === d && !t.archived).length })
     let newBudget = Math.max(0, (parseInt(weekly) || 15) - inWindow.length)
     const existing = new Set(inWindow.map((t) => t.title.toLowerCase()))
 
@@ -82,7 +83,7 @@ export default function Planner({ profile, onProfile }: { profile: Profile; onPr
 
   return (
     <section className="space-y-5">
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {error && <ErrorNote message={error} />}
 
       <div className="rounded-2xl bg-abyss border border-reef p-4">
         <div className="flex justify-between text-sm mb-2"><span>This week (Mon–Sun)</span><span className="text-mist">{weekDone} / {goal} tasks</span></div>

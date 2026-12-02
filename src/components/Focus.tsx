@@ -3,6 +3,7 @@ import type { FocusSession, Task } from '../types'
 import { fetchTasksByDate, updateTask } from '../lib/tasks'
 import { addSession, fetchSessions } from '../lib/focus'
 import { toYMD, todayYMD } from '../lib/dates'
+import ErrorNote from './ErrorNote'
 
 const BREAK_MIN = 5
 const fmt = (ms: number) => {
@@ -84,7 +85,7 @@ export default function Focus() {
 
   return (
     <section className="space-y-5">
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {error && <ErrorNote message={error} />}
       <div className="rounded-2xl bg-abyss border border-reef p-5 space-y-4 text-center">
         <p className="text-sm uppercase tracking-widest text-mist">{mode === 'focus' ? 'Focus' : 'Break'}</p>
         <div className="text-6xl font-bold tabular-nums text-teal">{fmt(left)}</div>

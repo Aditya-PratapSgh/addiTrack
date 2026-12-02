@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Mistake } from '../types'
 import { insert, list, patchRow, removeRow } from '../lib/db'
 import { todayYMD } from '../lib/dates'
+import ErrorNote from './ErrorNote'
 
 export default function Journal() {
   const [items, setItems] = useState<Mistake[]>([])
@@ -48,7 +49,7 @@ export default function Journal() {
         <button disabled={!f.title.trim()} className="w-full rounded-lg bg-teal py-2 font-semibold text-deep disabled:opacity-50">Save mistake</button>
       </form>
 
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {error && <ErrorNote message={error} />}
       <label className="flex items-center gap-2 text-sm text-mist cursor-pointer">
         <input type="checkbox" checked={revOnly} onChange={(e) => setRevOnly(e.target.checked)} className="accent-teal" /> Needs revision only
       </label>

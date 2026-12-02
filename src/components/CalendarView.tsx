@@ -3,6 +3,7 @@ import type { RoadmapItem, Task } from '../types'
 import { addTask, fetchTasksRange, updateTask } from '../lib/tasks'
 import { fetchAllItems } from '../lib/roadmap'
 import { prettyDate, toYMD, todayYMD } from '../lib/dates'
+import ErrorNote from './ErrorNote'
 
 export default function CalendarView({ onOpenDay }: { onOpenDay: (d: string) => void }) {
   const today = todayYMD()
@@ -20,7 +21,7 @@ export default function CalendarView({ onOpenDay }: { onOpenDay: (d: string) => 
 
   const revOn = (d: string) => items.filter((i) => i.needs_revision && i.next_revision === d)
   const daysIn = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
-  const selTasks = tasks.filter((t) => t.task_date === sel)
+  const selTasks = tasks.filter((t) => t.task_date === sel && !t.archived)
 
   async function toggle(t: Task) {
     setTasks((p) => p.map((x) => (x.id === t.id ? { ...x, completed: !t.completed } : x)))
@@ -36,7 +37,7 @@ export default function CalendarView({ onOpenDay }: { onOpenDay: (d: string) => 
 
   return (
     <section className="space-y-5">
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {error && <ErrorNote message={error} />}
       <div className="rounded-2xl bg-abyss border border-reef p-4">
         <div className="mb-3 flex items-center justify-between">
           <button className="px-3 py-1 text-mist hover:text-teal" aria-label="Previous month" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))}>‹</button>
@@ -48,7 +49,7 @@ export default function CalendarView({ onOpenDay }: { onOpenDay: (d: string) => 
           {Array.from({ length: month.getDay() }, (_, i) => <div key={`b${i}`} />)}
           {Array.from({ length: daysIn }, (_, i) => {
             const date = toYMD(new Date(month.getFullYear(), month.getMonth(), i + 1))
-            const dt = tasks.filter((t) => t.task_date === date)
+            const dt = tasks.filter((t) => t.task_date === date && !t.archived)
             const pending = dt.filter((t) => !t.completed).length
             return (
               <button key={date} onClick={() => setSel(date)} aria-label={date}

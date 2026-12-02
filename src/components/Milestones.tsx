@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { FocusSession, Profile, RoadmapItem, Task } from '../types'
 import { fetchAll } from '../lib/export'
 import { byDate, longestStreak } from '../lib/stats'
+import ErrorNote from './ErrorNote'
 
 interface Data { done: number; streak: number; topics: number; hours: number }
 
@@ -41,7 +42,7 @@ export default function Milestones({ profile }: { profile: Profile }) {
         <h3 className="font-semibold">Milestones</h3>
         {!data && <button onClick={load} disabled={busy} className="text-sm text-teal underline">{busy ? 'Loading…' : 'Show'}</button>}
       </div>
-      {error && <p className="mt-2 text-sm text-danger" role="alert">{error}</p>}
+      {error && <ErrorNote message={error} />}
       {groups && (
         <div className="mt-3 space-y-3">
           {groups.map((g) => (

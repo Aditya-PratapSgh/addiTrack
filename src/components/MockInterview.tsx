@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { MockRound, RoadmapItem } from '../types'
 import { fetchItems } from '../lib/roadmap'
 import { insert, list } from '../lib/db'
+import ErrorNote from './ErrorNote'
 
 const CHECKS = ['Clarified the problem and constraints', 'Explained a brute-force approach', 'Optimized it and explained why',
   'Stated time and space complexity', 'Tested edge cases', 'Communicated clearly while solving']
@@ -106,7 +107,7 @@ export default function MockInterview() {
             ))}
           </div>
         ))}
-        {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+        {error && <ErrorNote message={error} />}
         <button onClick={save} className="w-full rounded-lg bg-teal py-2.5 font-semibold text-deep">Save round</button>
       </section>
     )

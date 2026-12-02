@@ -5,6 +5,7 @@ import { insert, list, removeRow } from '../lib/db'
 import { addTask } from '../lib/tasks'
 import { todayYMD } from '../lib/dates'
 import ImportCsv from './ImportCsv'
+import ErrorNote from './ErrorNote'
 
 type Track = RoadmapItem['track']
 type Level = RoadmapItem['difficulty']
@@ -112,7 +113,7 @@ export default function Roadmap() {
         <div className="mt-3"><ImportCsv onDone={() => setReload((k) => k + 1)} /></div>
       </details>
 
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {error && <ErrorNote message={error} />}
 
       <div className="flex items-center justify-between text-sm text-mist">
         <span>{done}/{items.length} completed</span>

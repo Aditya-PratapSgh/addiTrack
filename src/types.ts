@@ -5,6 +5,7 @@ export interface Task {
   task_date: string // YYYY-MM-DD
   completed: boolean
   postponed_count: number
+  archived: boolean
   created_at: string
 }
 
@@ -39,6 +40,8 @@ export interface Profile {
   daily_goal: number
   weekly_goal: number
   daily_minutes: number
+  onboarded: boolean
+  focus_track: 'DSA' | 'Full Stack' | 'both'
 }
 
 export interface FocusSession {
@@ -74,3 +77,9 @@ export interface GroupPost {
   id: string; group_id: string; user_id: string; author_name: string; kind: 'update' | 'progress'
   body: string; tasks_done: number | null; week_start: string | null; created_at: string
 }
+
+export interface SheetProgress {
+  sheet: 'dsa' | 'fullstack'; problem_id: string; solved: boolean; solved_on: string | null
+  revise: boolean; note: string; updated_at: string
+}
+export interface TaskTemplate { id: string; user_id: string; title: string; created_at: string }

@@ -4,6 +4,7 @@ import { fetchPostponed, fetchTasksRange } from '../lib/tasks'
 import { fetchAllItems } from '../lib/roadmap'
 import { fetchSessions } from '../lib/focus'
 import { shiftDay, toYMD, todayYMD } from '../lib/dates'
+import ErrorNote from './ErrorNote'
 
 interface Bar { label: string; value: number }
 
@@ -60,7 +61,7 @@ export default function Analytics() {
 
   return (
     <section className="space-y-5">
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {error && <ErrorNote message={error} />}
 
       <Card title="Tasks completed · last 14 days"><Bars data={daily} /></Card>
       <Card title="Completion rate by week (%)">

@@ -39,6 +39,7 @@ export default function App() {
   const email = session.user.email ?? ''
   return (
     <>
+      <a href="#main" className="skip-link">Skip to content</a>
       <header className="topbar">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2">

@@ -4,6 +4,7 @@ import { supabase } from '../lib/supabase'
 import { insert, list, patchRow, removeRow } from '../lib/db'
 import { fetchTasksRange } from '../lib/tasks'
 import { mondayOf, shiftDay, todayYMD } from '../lib/dates'
+import ErrorNote from './ErrorNote'
 
 export default function Groups({ profile, userId }: { profile: Profile; userId: string }) {
   const [groups, setGroups] = useState<StudyGroup[]>([])
@@ -84,7 +85,7 @@ export default function Groups({ profile, userId }: { profile: Profile; userId: 
       <p className="rounded-xl bg-tide px-3 py-2 text-xs text-mist">
         🔒 Your tasks, notes and roadmap stay private. Group members only see what you post, or what you share with "Share my week".
       </p>
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {error && <ErrorNote message={error} />}
 
       <div className="flex flex-wrap gap-2">
         {groups.map((x) => (

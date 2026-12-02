@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { Skill } from '../types'
 import { supabase } from '../lib/supabase'
 import { list, removeRow } from '../lib/db'
+import ErrorNote from './ErrorNote'
 
 type Track = Skill['track']
 const LEVELS: Skill['level'][] = ['Beginner', 'Intermediate', 'Advanced']
@@ -57,7 +58,7 @@ export default function Skills({ userId }: { userId: string }) {
         <div className="rounded-xl bg-tide p-2"><div className="text-xl font-bold">{names.length - mine.length}</div><div className="text-[11px] text-mist">Not rated</div></div>
       </div>
 
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {error && <ErrorNote message={error} />}
 
       <ul className="space-y-2">
         {names.map((n) => {

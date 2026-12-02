@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import type { Project, ProjectStep, Stage } from '../types'
 import { insert, insertMany, list, patchRow, removeRow } from '../lib/db'
+import ErrorNote from './ErrorNote'
 
 const STAGES: Stage[] = ['Planning', 'UI', 'API', 'Database', 'Testing', 'Deployment']
 const DEFAULT_STEPS: Record<Stage, string> = {
@@ -76,7 +77,7 @@ export default function Projects() {
         <button disabled={!name.trim()} className="w-full rounded-lg bg-teal py-2 font-semibold text-deep disabled:opacity-50">Create project</button>
       </form>
 
-      {error && <p className="text-sm text-danger" role="alert">{error}</p>}
+      {error && <ErrorNote message={error} />}
       {loading ? <p className="text-mist text-center">Loading…</p> : projects.length === 0 ? (
         <p className="text-mist text-center py-4">No projects yet.</p>
       ) : projects.map((p) => {
