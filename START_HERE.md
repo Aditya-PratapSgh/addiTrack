@@ -17,3 +17,33 @@
 - First-time setup wizard, Quick Add (＋ button or press `n`) with templates, global search (press `/`), Undo after complete/delete, Archive, reminder time + pause, text size, friendlier empty/error messages.
 
 **IMPORTANT after updating the code:** open `supabase/ALL_IN_ONE.sql`, paste ALL of it in Supabase → SQL Editor → Run once more (safe to repeat). This adds the new tables and columns. The yellow "database setup" box inside the app tells you if anything is missing.
+
+---
+## Phase 1: Advanced DSA Pattern Mastery (Learn → Patterns)
+
+**1. Update the database (once).** Supabase → SQL Editor → paste ALL of `supabase/ALL_IN_ONE.sql` → Run.
+(If you only want the new part, run `supabase/schema_v8.sql`. Both are safe to run again.)
+It adds `dsa_problems` and `revision_log`, and four columns on `sheet_progress`, all with Row Level Security.
+
+**2. Run it locally**
+```
+npm install
+npm run dev
+```
+Open the link it prints, log in, then go to **Learn → Patterns**.
+
+**3. Quick test checklist**
+- 16 pattern cards show; a new account shows 0 solved everywhere (nothing is pre-filled).
+- Open a pattern, tick a problem: the counts, ring and "Solved per week" bars update. Tap Undo.
+- ＋ Add problem: title, link (LeetCode/GFG/Codeforces), pattern, difficulty, notes, solved date.
+- Tap ☆ on a problem, then open **Learn → Revision**: it appears under "DSA problems". Press "Revised ✓" and check "Revision history".
+- Press `/` and search one of your own problems.
+- Log in with a second account: it must NOT see your problems (RLS).
+
+**4. Put it live:** copy the project files into your project folder (keep your own `src/lib/config.ts` with your Supabase URL and anon key), then
+```
+git add .
+git commit -m "DSA Pattern Mastery"
+git push
+```
+Vercel redeploys automatically.

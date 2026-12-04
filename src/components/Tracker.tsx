@@ -14,6 +14,7 @@ import CalendarView from './CalendarView'
 import Planner from './Planner'
 import ArchiveView from './ArchiveView'
 import Practice from './Practice'
+import Patterns from './Patterns'
 import Roadmap from './Roadmap'
 import Revision from './Revision'
 import Focus from './Focus'
@@ -32,7 +33,7 @@ import GlobalSearch, { type Target } from './GlobalSearch'
 
 const SECTIONS = [
   { id: 'today', icon: '🏠', label: 'Today', tabs: [['dashboard', 'Dashboard'], ['day', 'Day'], ['history', 'All days'], ['calendar', 'Calendar'], ['planner', 'Planner'], ['archive', 'Archive']] },
-  { id: 'learn', icon: '📚', label: 'Learn', tabs: [['practice', 'Practice'], ['roadmap', 'Roadmap'], ['revision', 'Revision'], ['focus', 'Focus'], ['mock', 'Mock'], ['skills', 'Skills'], ['projects', 'Projects'], ['journal', 'Journal']] },
+  { id: 'learn', icon: '📚', label: 'Learn', tabs: [['patterns', 'Patterns'], ['practice', 'Practice'], ['roadmap', 'Roadmap'], ['revision', 'Revision'], ['focus', 'Focus'], ['mock', 'Mock'], ['skills', 'Skills'], ['projects', 'Projects'], ['journal', 'Journal']] },
   { id: 'insights', icon: '📊', label: 'Insights', tabs: [['analytics', 'Analytics'], ['progress', 'Progress']] },
   { id: 'groups', icon: '👥', label: 'Groups', tabs: [['groups', 'Groups']] },
   { id: 'settings', icon: '⚙️', label: 'Settings', tabs: [['settings', 'Settings']] },
@@ -52,6 +53,7 @@ function TrackerInner({ userId }: { userId: string }) {
   const [quickAdd, setQuickAdd] = useState(false)
   const [search, setSearch] = useState(false)
   const [practiceInit, setPracticeInit] = useState<{ n: number; sheet?: SheetId; query?: string }>({ n: 0 })
+  const [patternsInit, setPatternsInit] = useState<{ n: number; query?: string }>({ n: 0 })
 
   useEffect(() => {
     getProfile(userId).then(setProfile).catch(() => setProfile(defaultProfile(userId)))
@@ -85,6 +87,7 @@ function TrackerInner({ userId }: { userId: string }) {
   const goTo = (t: Target) => {
     if (t.date) setDate(t.date)
     if (t.tab === 'practice') setPracticeInit((p) => ({ n: p.n + 1, sheet: t.sheet, query: t.query }))
+    if (t.tab === 'patterns') setPatternsInit((p) => ({ n: p.n + 1, query: t.query }))
     setTab(t.tab as Tab)
   }
   const section = SECTIONS.find((s) => s.tabs.some((t) => t[0] === tab))!
@@ -125,9 +128,10 @@ function TrackerInner({ userId }: { userId: string }) {
             {tab === 'calendar' && <CalendarView onOpenDay={openDay} />}
             {tab === 'planner' && <Planner profile={profile} onProfile={setProfile} />}
             {tab === 'archive' && <ArchiveView />}
+            {tab === 'patterns' && <Patterns key={patternsInit.n} userId={userId} go={(t) => setTab(t as Tab)} initial={patternsInit} />}
             {tab === 'practice' && <Practice key={practiceInit.n} profile={profile} userId={userId} initial={practiceInit} />}
             {tab === 'roadmap' && <Roadmap />}
-            {tab === 'revision' && <Revision />}
+            {tab === 'revision' && <Revision userId={userId} />}
             {tab === 'mock' && <MockInterview />}
             {tab === 'skills' && <Skills userId={userId} />}
             {tab === 'projects' && <Projects />}

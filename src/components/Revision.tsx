@@ -3,6 +3,8 @@ import type { RoadmapItem } from '../types'
 import { fetchAllItems, updateItem, type ItemPatch } from '../lib/roadmap'
 import { shiftDay, todayYMD } from '../lib/dates'
 import ErrorNote from './ErrorNote'
+import DsaRevision from './DsaRevision'
+import { logRevision } from '../lib/dsaApi'
 
 const INTERVALS = [1, 3, 7, 14, 30, 60] // days until next revision (spaced repetition)
 
@@ -26,7 +28,7 @@ function Card({ it, onRevised, onPatch }: { it: RoadmapItem; onRevised: (i: Road
   )
 }
 
-export default function Revision() {
+export default function Revision({ userId }: { userId?: string }) {
   const today = todayYMD()
   const [items, setItems] = useState<RoadmapItem[]>([])
   const [loading, setLoading] = useState(true)
@@ -45,6 +47,7 @@ export default function Revision() {
   const revised = (it: RoadmapItem) => {
     const n = it.revision_count + 1
     patch(it, { revision_count: n, last_revised: today, next_revision: shiftDay(today, INTERVALS[Math.min(n - 1, INTERVALS.length - 1)]) })
+    logRevision('roadmap', it.id, today).catch(() => {}) // history is optional: never block the revision itself
   }
 
   const queue = items.filter((i) => i.needs_revision)
@@ -84,6 +87,8 @@ export default function Revision() {
           </ul>
         </div>
       )}
+
+      {userId && <DsaRevision userId={userId} />}
     </section>
   )
 }

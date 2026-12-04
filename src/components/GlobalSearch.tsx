@@ -21,10 +21,11 @@ export default function GlobalSearch({ onClose, onGo }: { onClose: () => void; o
     setBusy(true)
     const timer = setTimeout(async () => {
       const like = `%${clean}%`
-      const [t, r, m] = await Promise.allSettled([
+      const [t, r, m, dp] = await Promise.allSettled([
         supabase.from('tasks').select('id,title,task_date,completed,archived').ilike('title', like).order('task_date', { ascending: false }).limit(8),
         supabase.from('roadmap_items').select('id,title,track,day_no').or(`title.ilike.${like},description.ilike.${like},notes.ilike.${like},important_points.ilike.${like}`).limit(8),
         supabase.from('mistakes').select('id,title,topic').or(`title.ilike.${like},topic.ilike.${like},reason.ilike.${like},correct_approach.ilike.${like}`).limit(8),
+        supabase.from('dsa_problems').select('id,title,pattern').or(`title.ilike.${like},note.ilike.${like}`).limit(8),
       ])
       const rows = (x: PromiseSettledResult<{ data: unknown; error: unknown }>) =>
         (x.status === 'fulfilled' && !x.value.error ? (x.value.data as Record<string, string | boolean | number>[]) : []) ?? []
@@ -38,6 +39,8 @@ export default function GlobalSearch({ onClose, onGo }: { onClose: () => void; o
       if (road.length) out.push({ label: 'Roadmap topics & notes', hits: road })
       const mist = rows(m).map((x): Hit => ({ key: `m${x.id}`, icon: '🐞', title: String(x.title), sub: String(x.topic || 'Mistake'), target: { tab: 'journal' } }))
       if (mist.length) out.push({ label: 'Mistakes', hits: mist })
+      const mine = rows(dp).map((x): Hit => ({ key: `d${x.id}`, icon: '🧩', title: String(x.title), sub: `My DSA problem · ${String(x.pattern)}`, target: { tab: 'patterns', query: String(x.title) } }))
+      if (mine.length) out.push({ label: 'My DSA problems', hits: mine })
       const lower = clean.toLowerCase()
       const prac: Hit[] = []
       for (const [sheet, data] of [['dsa', DSA_SHEET], ['fullstack', FULLSTACK_SHEET]] as const)

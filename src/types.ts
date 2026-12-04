@@ -81,5 +81,16 @@ export interface GroupPost {
 export interface SheetProgress {
   sheet: 'dsa' | 'fullstack'; problem_id: string; solved: boolean; solved_on: string | null
   revise: boolean; note: string; updated_at: string
+  difficulty: 'Easy' | 'Medium' | 'Hard' | null
+  revision_count: number; next_revision: string | null; last_revised: string | null
 }
 export interface TaskTemplate { id: string; user_id: string; title: string; created_at: string }
+
+export interface DsaProblem {
+  id: string; user_id: string; title: string; pattern: string
+  difficulty: 'Easy' | 'Medium' | 'Hard'; url: string
+  platform: 'LeetCode' | 'GeeksforGeeks' | 'Codeforces' | 'Other'
+  note: string; solved: boolean; solved_on: string | null; revise: boolean
+  revision_count: number; next_revision: string | null; last_revised: string | null; created_at: string
+}
+export interface RevisionLog { id: string; source: 'roadmap' | 'sheet' | 'custom'; ref_id: string; revised_on: string; created_at: string }
