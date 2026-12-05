@@ -47,3 +47,23 @@ git commit -m "DSA Pattern Mastery"
 git push
 ```
 Vercel redeploys automatically.
+
+---
+## Dashboard upgrade (Today → Dashboard)
+
+**1. Update the database (once).** Supabase → SQL Editor → paste ALL of `supabase/ALL_IN_ONE.sql` → Run.
+(Only want the new part? Run `supabase/schema_v9.sql`. Safe to run again.)
+It adds: `priority` and `due_time` on tasks, and the tables `schedule_items` (timetable activities and habits) and `schedule_log` (what you completed each day), all with Row Level Security.
+
+**2. Run it locally:** `npm install` then `npm run dev`.
+
+**3. Test checklist**
+- Greeting changes with the time of day, shows your name (Settings → Profile), today's date, and ↻ shows another quote.
+- Quick actions: Add New Task (title, date, priority, due time), Create Timetable (pick a day, add activities), Add New Habit, Open Weekly Planner.
+- Add an activity for today that covers the current time: it is highlighted "Now". Tick it: it turns "Done" and the overview shows 1/N. Undo works.
+- Add tasks with priority and due time: they appear under Upcoming tasks, sorted by date then time. Tick one: it completes, Undo brings it back.
+- Switch theme in Settings → Appearance: the whole dashboard follows it.
+- Resize the window: 1 column on phones, 2 columns on large screens.
+- Log in with a second account: it must not see your tasks, timetable or habits.
+
+**4. Deploy:** copy the files into your project (keep your own `src/lib/config.ts`), then `git add .`, `git commit -m "Premium dashboard"`, `git push`.

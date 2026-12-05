@@ -41,7 +41,7 @@ export default function App() {
     <>
       <a href="#main" className="skip-link">Skip to content</a>
       <header className="topbar">
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-3">
+        <div className="topbar-inner mx-auto flex w-full max-w-3xl items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2">
             <span className="grid h-9 w-9 place-items-center rounded-xl text-lg" style={{ background: 'linear-gradient(135deg,var(--color-teal),var(--color-teal-dim))' }}>🌊</span>
             <h1 className="text-xl font-bold tracking-tight">addi<span className="text-teal">Track</span></h1>
@@ -58,5 +58,5 @@ export default function App() {
 }
 
 function Shell({ children }: { children: React.ReactNode }) {
-  return <div className="mx-auto w-full max-w-3xl px-4 pt-5 pb-28 sm:pb-12">{children}</div>
+  return <div className="shell mx-auto w-full max-w-3xl px-4 pt-5 pb-28 sm:pb-12">{children}</div>
 }

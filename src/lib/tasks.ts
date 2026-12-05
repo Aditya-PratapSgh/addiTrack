@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import type { Task } from '../types'
+import type { Priority, Task } from '../types'
 
 // Every function talks to the real Supabase database.
 // Row Level Security makes sure each user only ever sees their own rows.
@@ -24,10 +24,14 @@ export async function fetchRecentTasks(limit: number): Promise<Task[]> {
   return data as Task[]
 }
 
-export async function addTask(title: string, date: string): Promise<Task> {
+export interface TaskExtras { priority?: Priority; due_time?: string | null }
+
+export async function addTask(title: string, date: string, extra: TaskExtras = {}): Promise<Task> {
   // user_id is filled in by the database (default auth.uid()).
+  // priority / due time are only sent when you set them, so adding a plain task works on any database version.
+  const row = { title, task_date: date, ...(extra.priority && extra.priority !== 'medium' ? { priority: extra.priority } : {}), ...(extra.due_time ? { due_time: extra.due_time } : {}) }
   const { data, error } = await supabase
-    .from('tasks').insert({ title, task_date: date }).select().single()
+    .from('tasks').insert(row).select().single()
   if (error) throw error
   return data as Task
 }
@@ -82,6 +86,7 @@ export async function restoreTask(t: Task) {
   const { error } = await supabase.from('tasks').insert({
     id: t.id, title: t.title, task_date: t.task_date, completed: t.completed,
     postponed_count: t.postponed_count ?? 0, archived: t.archived ?? false, created_at: t.created_at,
+    ...(t.priority && t.priority !== 'medium' ? { priority: t.priority } : {}), ...(t.due_time ? { due_time: t.due_time } : {}),
   })
   if (error) throw error
 }

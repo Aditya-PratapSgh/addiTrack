@@ -1,3 +1,5 @@
+export type Priority = 'low' | 'medium' | 'high'
+
 export interface Task {
   id: string
   user_id: string
@@ -6,6 +8,8 @@ export interface Task {
   completed: boolean
   postponed_count: number
   archived: boolean
+  priority: Priority
+  due_time: string | null // 'HH:MM:SS' from the database
   created_at: string
 }
 
@@ -94,3 +98,8 @@ export interface DsaProblem {
   revision_count: number; next_revision: string | null; last_revised: string | null; created_at: string
 }
 export interface RevisionLog { id: string; source: 'roadmap' | 'sheet' | 'custom'; ref_id: string; revised_on: string; created_at: string }
+
+export interface ScheduleItem {
+  id: string; user_id: string; kind: 'activity' | 'habit'; title: string
+  start_time: string | null; end_time: string | null; days: number[]; created_at: string
+}

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { TaskTemplate } from '../types'
+import type { Priority, TaskTemplate } from '../types'
 import { addTask, deleteTask } from '../lib/tasks'
 import { insert, list, removeRow } from '../lib/db'
 import { shiftDay, todayYMD } from '../lib/dates'
@@ -16,6 +16,8 @@ export default function QuickAdd({ onClose, onAdded }: { onClose: () => void; on
   const [title, setTitle] = useState('')
   const [when, setWhen] = useState<'today' | 'tomorrow' | 'pick'>('today')
   const [picked, setPicked] = useState(today)
+  const [priority, setPriority] = useState<Priority>('medium')
+  const [dueTime, setDueTime] = useState('')
   const [mine, setMine] = useState<TaskTemplate[]>([])
   const [tplOk, setTplOk] = useState(true)
   const [busy, setBusy] = useState(false)
@@ -29,10 +31,10 @@ export default function QuickAdd({ onClose, onAdded }: { onClose: () => void; on
     if (!t || busy) return
     setBusy(true); setError('')
     try {
-      const created = await addTask(t, date)
+      const created = await addTask(t, date, { priority, due_time: dueTime || null })
       onAdded()
       toast(`Added to ${when === 'pick' ? date : when}`, async () => { await deleteTask(created.id); onAdded() })
-      setTitle('')
+      setTitle(''); setPriority('medium'); setDueTime('')
       if (!keepOpen) onClose()
     } catch (e) { setError((e as Error).message) }
     setBusy(false)
@@ -59,6 +61,18 @@ export default function QuickAdd({ onClose, onAdded }: { onClose: () => void; on
             </button>
           ))}
           {when === 'pick' && <input type="date" value={picked} onChange={(e) => e.target.value && setPicked(e.target.value)} aria-label="Pick a date" className="field !w-auto" />}
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-mist" id="qa-pri">Priority</span>
+          <div className="flex gap-2" role="group" aria-labelledby="qa-pri">
+            {(['low', 'medium', 'high'] as const).map((p) => (
+              <button type="button" key={p} onClick={() => setPriority(p)} aria-pressed={priority === p} className={`chip capitalize ${priority === p ? 'active' : ''}`}>{p}</button>
+            ))}
+          </div>
+          <label className="ml-auto flex items-center gap-2 text-sm text-mist">Due time
+            <input type="time" value={dueTime} onChange={(e) => setDueTime(e.target.value)} className="field !w-auto !py-1" />
+          </label>
         </div>
 
         <div>

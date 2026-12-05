@@ -63,6 +63,12 @@ function TrackerInner({ userId }: { userId: string }) {
     if (profile) applyAppearance(profile.theme, profile.accent)
   }, [profile])
 
+  // The dashboard uses a wider layout on desktop; every other page keeps the narrow one.
+  useEffect(() => {
+    document.body.classList.toggle('wide', tab === 'dashboard')
+    return () => document.body.classList.remove('wide')
+  }, [tab])
+
   const notify = useCallback((msg: string) => toast(msg), [toast])
   useReminders(profile !== null && profile.onboarded, notify)
 
@@ -122,7 +128,7 @@ function TrackerInner({ userId }: { userId: string }) {
       <main id="main" tabIndex={-1} className="outline-none">
         <ErrorBoundary resetKey={`${tab}:${refresh}`}>
           <div key={`${tab}:${refresh}`} className={tab === 'focus' ? 'hidden' : 'fade-up'}>
-            {tab === 'dashboard' && <Dashboard profile={profile} go={(t) => setTab(t as Tab)} />}
+            {tab === 'dashboard' && <Dashboard profile={profile} go={(t) => setTab(t as Tab)} onQuickAdd={() => setQuickAdd(true)} />}
             {tab === 'day' && <DayView date={date} setDate={setDate} />}
             {tab === 'history' && <HistoryView onOpenDay={openDay} />}
             {tab === 'calendar' && <CalendarView onOpenDay={openDay} />}

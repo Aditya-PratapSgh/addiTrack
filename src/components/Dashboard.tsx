@@ -1,40 +1,76 @@
 import { useEffect, useState } from 'react'
-import type { Profile, SheetProgress, Task } from '../types'
+import type { Profile, ScheduleItem, SheetProgress, Task } from '../types'
 import { fetchTasksRange, updateTask } from '../lib/tasks'
-import { prettyDate, shiftDay, todayYMD } from '../lib/dates'
+import { parseYMD, shiftDay, todayYMD } from '../lib/dates'
 import { byDate, calcStreak } from '../lib/stats'
 import { DSA_SHEET } from '../data/dsaSheet'
 import { FULLSTACK_SHEET } from '../data/fullStackSheet'
 import { fetchProgress, nextUnsolved } from '../lib/sheets'
-import Stats from './Stats'
+import { addScheduleItem, fetchDone, fetchSchedule, forWeekday, setItemDone, sortDay } from '../lib/schedule'
+import Welcome from './Welcome'
+import QuickActions from './QuickActions'
+import TodaySchedule from './TodaySchedule'
+import UpcomingTasks, { sortUpcoming } from './UpcomingTasks'
+import ProductivitySummary from './ProductivitySummary'
+import ScheduleForm from './ScheduleForm'
+import TimetableManager from './TimetableManager'
 import EmptyState from './EmptyState'
 import ErrorNote from './ErrorNote'
 import { useToast } from './Toast'
 
-export default function Dashboard({ profile, go }: { profile: Profile; go: (tab: string) => void }) {
+export default function Dashboard({ profile, go, onQuickAdd }: { profile: Profile; go: (tab: string) => void; onQuickAdd: () => void }) {
   const toast = useToast()
+  const [now, setNow] = useState(() => new Date())
   const today = todayYMD()
   const [tasks, setTasks] = useState<Task[]>([])
   const [progress, setProgress] = useState<SheetProgress[]>([])
+  const [items, setItems] = useState<ScheduleItem[]>([])
+  const [done, setDone] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+  const [schedErr, setSchedErr] = useState('')
+  const [timetable, setTimetable] = useState(false)
+  const [habitForm, setHabitForm] = useState(false)
+
+  // Keeps the greeting and the highlighted time slot current while the page stays open.
+  useEffect(() => { const id = setInterval(() => setNow(new Date()), 30000); return () => clearInterval(id) }, [])
 
   const load = () => {
-    setLoading(true); setError('')
-    fetchTasksRange(shiftDay(today, -89), today).then(setTasks).catch((e) => setError(e.message)).finally(() => setLoading(false))
+    setLoading(true); setError(''); setSchedErr('')
+    fetchTasksRange(shiftDay(today, -89), shiftDay(today, 30)).then(setTasks).catch((e) => setError(e.message)).finally(() => setLoading(false))
+    Promise.allSettled([fetchSchedule(), fetchDone(today)]).then(([s, d]) => {
+      if (s.status === 'fulfilled') setItems(s.value)
+      if (d.status === 'fulfilled') setDone(d.value)
+      const bad = [s, d].find((x) => x.status === 'rejected') as PromiseRejectedResult | undefined
+      if (bad) setSchedErr((bad.reason as Error).message)
+    })
   }
   useEffect(() => {
     load()
     fetchProgress().then(setProgress).catch(() => {}) // the practice card is optional
   }, [today]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // ----- tasks -----
   const live = tasks.filter((t) => !t.archived)
   const todays = live.filter((t) => t.task_date === today)
   const missed = live.filter((t) => t.task_date < today && !t.completed).reverse()
-  const done = todays.filter((t) => t.completed).length
-  const goalPct = Math.min(100, Math.round((done / profile.daily_goal) * 100))
-  const streak = calcStreak(byDate(tasks), profile.daily_goal, today) // archived tasks still count
+  const upcoming = sortUpcoming(live.filter((t) => !t.completed && t.task_date >= today))
+  const doneCount = todays.filter((t) => t.completed).length
+  const pending = todays.length - doneCount
+  const pct = todays.length ? Math.round((doneCount / todays.length) * 100) : 0
+  const counts = byDate(tasks) // archived tasks still count toward streaks and charts
+  const streak = calcStreak(counts, profile.daily_goal, today)
+  const week = Array.from({ length: 7 }, (_, i) => {
+    const d = shiftDay(today, i - 6)
+    return { label: parseYMD(d).toLocaleDateString(undefined, { weekday: 'short' }).slice(0, 3), value: counts.get(d)?.done ?? 0 }
+  })
 
+  // ----- today's timetable -----
+  const nowMin = now.getHours() * 60 + now.getMinutes()
+  const schedule = sortDay(forWeekday(items, parseYMD(today).getDay()))
+  const scheduleDone = schedule.filter((i) => done.has(i.id)).length
+
+  // ----- DSA practice card -----
   const solved = (sheet: string) => new Set(progress.filter((p) => p.sheet === sheet && p.solved).map((p) => p.problem_id))
   const dsaNext = profile.focus_track === 'Full Stack' ? null : nextUnsolved(DSA_SHEET, solved('dsa'))
   const fsNext = profile.focus_track === 'DSA' ? null : nextUnsolved(FULLSTACK_SHEET, solved('fullstack'))
@@ -49,29 +85,54 @@ export default function Dashboard({ profile, go }: { profile: Profile; go: (tab:
     }
   }
 
-  if (loading) return <p className="text-mist text-center">Loading dashboard…</p>
+  async function toggleItem(item: ScheduleItem) {
+    const next = !done.has(item.id)
+    const mark = (v: boolean) => setDone((prev) => { const s = new Set(prev); if (v) s.add(item.id); else s.delete(item.id); return s })
+    mark(next)
+    try { await setItemDone(item.id, today, next) } catch (e) { mark(!next); setSchedErr((e as Error).message); return }
+    toast(next ? `Done: ${item.title}` : `Marked not done: ${item.title}`, async () => { mark(!next); try { await setItemDone(item.id, today, !next) } catch (e) { setSchedErr((e as Error).message) } })
+  }
+
+  if (loading) return <p className="text-center text-mist">Loading dashboard…</p>
+
+  const Tile = ({ icon, label, value }: { icon: string; label: string; value: string | number }) => (
+    <div className="tile"><div className="text-lg" aria-hidden>{icon}</div><div className="text-2xl font-bold tabular-nums text-teal">{value}</div><div className="text-xs text-mist">{label}</div></div>
+  )
 
   return (
     <section className="space-y-5">
-      <div>
-        <h2 className="text-xl font-semibold">Hi{profile.username ? `, ${profile.username}` : ''} 👋</h2>
-        <p className="text-sm text-mist">{prettyDate(today)}</p>
-      </div>
+      <Welcome name={profile.username} now={now} streak={streak} onSettings={() => go('settings')} />
       {error && <ErrorNote message={error} onRetry={load} />}
 
-      <div className="rounded-2xl bg-abyss border border-reef p-4">
-        <div className="flex justify-between text-sm mb-2">
-          <span>Daily progress</span>
-          <span className="text-mist">{done} / {profile.daily_goal} goal</span>
+      <QuickActions onTask={onQuickAdd} onTimetable={() => setTimetable(true)} onHabit={() => setHabitForm(true)} onPlanner={() => go('planner')} />
+
+      <section className="card fade-up" aria-labelledby="overview-h">
+        <h3 id="overview-h" className="mb-3 font-semibold">Today's overview</h3>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          <Tile icon="📋" label="Total tasks" value={todays.length} />
+          <Tile icon="✅" label="Completed" value={doneCount} />
+          <Tile icon="⏳" label="Pending" value={pending} />
+          <Tile icon="📈" label="Completion" value={todays.length ? `${pct}%` : '—'} />
+          <Tile icon="🗓️" label="Scheduled activities" value={schedule.length ? `${scheduleDone}/${schedule.length}` : '—'} />
         </div>
-        <div className="h-3 rounded-full bg-tide overflow-hidden" role="progressbar" aria-valuenow={goalPct} aria-valuemin={0} aria-valuemax={100} aria-label="Daily progress">
-          <div className="h-full bg-teal transition-all" style={{ width: `${goalPct}%` }} />
+        <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-tide" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Today's completion">
+          <div className="bar-fill h-full rounded-full bg-teal" style={{ width: `${pct}%` }} />
         </div>
-        <p className="mt-2 text-sm text-mist">🔥 Streak: <span className="text-teal font-semibold">{streak} day{streak === 1 ? '' : 's'}</span></p>
+      </section>
+
+      <div className="grid items-start gap-5 lg:grid-cols-2">
+        <div className="space-y-3">
+          {schedErr && <ErrorNote message={schedErr} onRetry={load} />}
+          <TodaySchedule items={schedule} done={done} nowMin={nowMin} onToggle={toggleItem} onManage={() => setTimetable(true)} />
+        </div>
+        <UpcomingTasks tasks={upcoming} today={today} nowMin={nowMin} onAdd={onQuickAdd} onOpenDay={() => go('day')}
+          onComplete={(t) => patch(t, { completed: true }, `Completed: ${t.title}`)} />
       </div>
 
+      <ProductivitySummary done={doneCount} total={todays.length} goal={profile.daily_goal} streak={streak} week={week} />
+
       {(dsaNext || fsNext) && (
-        <div className="rounded-2xl border border-teal/60 bg-abyss p-4">
+        <div className="card fade-up">
           <div className="text-xs font-semibold uppercase tracking-wide text-teal">📌 Today's practice</div>
           <ul className="mt-2 space-y-2">
             {[dsaNext && { label: 'DSA', n: dsaNext }, fsNext && { label: 'Full Stack', n: fsNext }].filter(Boolean).map((x) => {
@@ -89,20 +150,17 @@ export default function Dashboard({ profile, go }: { profile: Profile; go: (tab:
         </div>
       )}
 
-      <Stats tasks={todays} />
-
       <div>
-        <h3 className="font-semibold mb-2">Today's tasks</h3>
+        <h3 className="mb-2 font-semibold">Today's tasks</h3>
         {todays.length === 0 ? (
-          <EmptyState icon="🌤️" title="No tasks for today" hint="Tap the ＋ button to add one in a second, or let the Planner suggest your week." action={{ label: 'Open Planner', onClick: () => go('planner') }} />
+          <EmptyState icon="🌤️" title="No tasks for today" hint="Add one in a second, or let the Planner suggest your week." action={{ label: 'Add a task', onClick: onQuickAdd }} />
         ) : (
           <ul className="space-y-2">
             {todays.map((t) => (
-              <li key={t.id} className="flex items-center gap-3 rounded-xl bg-abyss border border-reef px-3 py-2.5">
+              <li key={t.id} className="card-sm flex items-center gap-3 !px-3 !py-2.5">
                 <input type="checkbox" checked={t.completed} aria-label={`${t.completed ? 'Mark as pending' : 'Mark as done'}: ${t.title}`}
-                  onChange={() => patch(t, { completed: !t.completed }, t.completed ? 'Marked as pending' : 'Marked as done')}
-                  className="h-5 w-5 accent-teal cursor-pointer" />
-                <span className={t.completed ? 'line-through text-mist' : ''}>{t.title}</span>
+                  onChange={() => patch(t, { completed: !t.completed }, t.completed ? 'Marked as pending' : 'Marked as done')} className="h-5 w-5 cursor-pointer accent-teal" />
+                <span className={t.completed ? 'text-mist line-through' : ''}>{t.title}</span>
               </li>
             ))}
           </ul>
@@ -110,15 +168,12 @@ export default function Dashboard({ profile, go }: { profile: Profile; go: (tab:
       </div>
 
       <div>
-        <h3 className="font-semibold mb-2">Missed tasks <span className="text-mist text-sm font-normal">(last 90 days)</span></h3>
+        <h3 className="mb-2 font-semibold">Missed tasks <span className="text-sm font-normal text-mist">(last 90 days)</span></h3>
         {missed.length === 0 ? <p className="text-sm text-mist">Nothing missed 🎉</p> : (
           <ul className="space-y-2">
             {missed.map((t) => (
-              <li key={t.id} className="flex items-center gap-3 rounded-xl bg-abyss border border-reef px-3 py-2.5">
-                <div className="flex-1 min-w-0">
-                  <div className="break-words">{t.title}</div>
-                  <div className="text-xs text-mist">{t.task_date}</div>
-                </div>
+              <li key={t.id} className="card-sm flex items-center gap-3 !px-3 !py-2.5">
+                <div className="min-w-0 flex-1"><div className="break-words">{t.title}</div><div className="text-xs text-mist">{t.task_date}</div></div>
                 <button onClick={() => patch(t, { completed: true }, 'Marked as done')} aria-label={`Mark done: ${t.title}`} className="text-sm text-teal">Done</button>
                 <button onClick={() => patch(t, { task_date: today, postponed_count: t.postponed_count + 1 }, 'Moved to today')} aria-label={`Move to today: ${t.title}`} className="text-sm text-mist hover:text-teal">Move to today</button>
               </li>
@@ -126,6 +181,12 @@ export default function Dashboard({ profile, go }: { profile: Profile; go: (tab:
           </ul>
         )}
       </div>
+
+      {timetable && <TimetableManager items={items} setItems={setItems} weekday={parseYMD(today).getDay()} onClose={() => setTimetable(false)} />}
+      {habitForm && (
+        <ScheduleForm kind="habit" onClose={() => setHabitForm(false)}
+          onSave={async (v) => { const row = await addScheduleItem(v); setItems((p) => [...p, row]); setHabitForm(false); toast('Habit added') }} />
+      )}
     </section>
   )
 }

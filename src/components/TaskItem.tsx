@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { Task } from '../types'
+import { fmtTime } from '../lib/schedule'
 
 interface Props {
   task: Task
@@ -39,7 +40,15 @@ export default function TaskItem({ task, onToggle, onRename, onDelete, onArchive
           className="flex-1 min-w-0 rounded-md bg-deep border border-teal px-2 py-1 text-foam"
         />
       ) : (
-        <span className={`flex-1 min-w-0 break-words ${task.completed ? 'line-through text-mist' : ''}`}>{task.title}</span>
+        <div className="min-w-0 flex-1">
+          <span className={`break-words ${task.completed ? 'line-through text-mist' : ''}`}>{task.title}</span>
+          {((task.priority && task.priority !== 'medium') || task.due_time) && (
+            <div className="mt-0.5 flex flex-wrap gap-2 text-[11px]">
+              {task.priority && task.priority !== 'medium' && <span className={`rounded-full border px-2 py-0.5 font-medium capitalize ${task.priority === 'high' ? 'border-danger/40 text-danger' : 'border-ok/40 text-ok'}`}>{task.priority}</span>}
+              {task.due_time && <span className="text-mist">⏰ {fmtTime(task.due_time)}</span>}
+            </div>
+          )}
+        </div>
       )}
 
       {!editing && (
