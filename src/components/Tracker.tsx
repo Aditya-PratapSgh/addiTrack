@@ -11,7 +11,6 @@ import Dashboard from './Dashboard'
 import DayView from './DayView'
 import HistoryView from './HistoryView'
 import CalendarView from './CalendarView'
-import MonthlyTimetable from './MonthlyTimetable'
 import Planner from './Planner'
 import ArchiveView from './ArchiveView'
 import Practice from './Practice'
@@ -33,7 +32,7 @@ import QuickAdd from './QuickAdd'
 import GlobalSearch, { type Target } from './GlobalSearch'
 
 const SECTIONS = [
-  { id: 'today', icon: '🏠', label: 'Today', tabs: [['dashboard', 'Dashboard'], ['day', 'Day'], ['history', 'All days'], ['calendar', 'Calendar'], ['timetable', 'Timetable'], ['planner', 'Planner'], ['archive', 'Archive']] },
+  { id: 'today', icon: '🏠', label: 'Today', tabs: [['dashboard', 'Dashboard'], ['day', 'Day'], ['history', 'All days'], ['calendar', 'Calendar'], ['planner', 'Planner'], ['archive', 'Archive']] },
   { id: 'learn', icon: '📚', label: 'Learn', tabs: [['patterns', 'Patterns'], ['practice', 'Practice'], ['roadmap', 'Roadmap'], ['revision', 'Revision'], ['focus', 'Focus'], ['mock', 'Mock'], ['skills', 'Skills'], ['projects', 'Projects'], ['journal', 'Journal']] },
   { id: 'insights', icon: '📊', label: 'Insights', tabs: [['analytics', 'Analytics'], ['progress', 'Progress']] },
   { id: 'groups', icon: '👥', label: 'Groups', tabs: [['groups', 'Groups']] },
@@ -66,7 +65,7 @@ function TrackerInner({ userId }: { userId: string }) {
 
   // The dashboard uses a wider layout on desktop; every other page keeps the narrow one.
   useEffect(() => {
-    document.body.classList.toggle('wide', tab === 'dashboard' || tab === 'timetable')
+    document.body.classList.toggle('wide', tab === 'dashboard')
     return () => document.body.classList.remove('wide')
   }, [tab])
 
@@ -133,7 +132,6 @@ function TrackerInner({ userId }: { userId: string }) {
             {tab === 'day' && <DayView date={date} setDate={setDate} />}
             {tab === 'history' && <HistoryView onOpenDay={openDay} />}
             {tab === 'calendar' && <CalendarView onOpenDay={openDay} />}
-            {tab === 'timetable' && <MonthlyTimetable />}
             {tab === 'planner' && <Planner profile={profile} onProfile={setProfile} />}
             {tab === 'archive' && <ArchiveView />}
             {tab === 'patterns' && <Patterns key={patternsInit.n} userId={userId} go={(t) => setTab(t as Tab)} initial={patternsInit} />}

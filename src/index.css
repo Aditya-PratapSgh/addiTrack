@@ -160,16 +160,3 @@ body.wide .shell, body.wide .topbar-inner { max-width: 72rem; transition: max-wi
 .pulse-dot { display: inline-block; width: .5rem; height: .5rem; border-radius: 9999px; background: var(--color-teal); animation: pulseDot 1.6s ease-in-out infinite; }
 @keyframes pulseDot { 0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-teal) 60%, transparent); } 50% { box-shadow: 0 0 0 .4rem transparent; } }
 @media (prefers-reduced-motion: reduce) { .pulse-dot { animation: none; } .qa, .slot, body.wide .shell { transition: none; } }
-
-/* ================= Monthly timetable ================= */
-.tt-cell { position: relative; display: flex; flex-direction: column; align-items: center; min-height: 3.6rem; min-width: 0; border-radius: .75rem; padding: .3rem .2rem; text-align: left;
-  background: var(--color-tide); border: 1px solid transparent; color: var(--color-foam); overflow: hidden; }
-.tt-cell:hover { border-color: color-mix(in srgb, var(--color-teal) 60%, var(--color-reef)); }
-.tt-cell.tt-sel { border-color: var(--color-teal); background: color-mix(in srgb, var(--color-teal) 14%, var(--color-abyss)); box-shadow: 0 0 0 1px var(--color-teal); }
-.tt-cell.tt-out { opacity: .45; }
-.tt-num { display: grid; place-items: center; min-width: 1.5rem; height: 1.5rem; border-radius: 9999px; font-size: .8rem; font-weight: 600; font-variant-numeric: tabular-nums; }
-.tt-today { background: var(--color-teal); color: var(--color-deep); }
-.tt-pill { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-left: 3px solid var(--color-teal); border-radius: .3rem; padding: 0 .3rem; font-size: .68rem; line-height: 1.15rem; background: color-mix(in srgb, var(--color-deep) 45%, transparent); }
-.tt-check { position: absolute; top: .2rem; right: .3rem; font-size: .65rem; font-weight: 700; color: var(--color-ok); }
-@media (min-width: 640px) { .tt-cell { min-height: 5.8rem; align-items: stretch; padding: .4rem; } .tt-num { align-self: flex-start; } }
-@media (min-width: 1024px) { .tt-cell { min-height: 6.4rem; } }

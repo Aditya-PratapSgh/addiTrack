@@ -12,13 +12,6 @@
    You can also run `supabase/ALL_IN_ONE.sql` manually.
 
 ---
-## New: Monthly Timetable (Today -> Timetable)
-**One-time database step:** Supabase -> SQL Editor -> paste `supabase/schema_v10.sql` (or all of `ALL_IN_ONE.sql`) -> Run.
-It only ADDS columns (category, start_date, end_date on schedule_items; status on schedule_log). No data is changed, no new tables, RLS unchanged. Safe to run again.
-
-Quick test: open Today -> Timetable, press ＋ Add, add an activity, refresh the page (it stays). Try "Multiple dates", "Selected days" with an end date, Copy (day/week), and Edit/Skip/Delete on a repeating activity ("Only this date" leaves the rest of the series alone).
-
----
 ## New in this version
 - **Practice tab (Learn → Practice):** your DSA pattern sheet (190 problems with LeetCode / GeeksforGeeks / video links) and a Full Stack sheet. "Today's problem" picks the next unsolved one for you.
 - First-time setup wizard, Quick Add (＋ button or press `n`) with templates, global search (press `/`), Undo after complete/delete, Archive, reminder time + pause, text size, friendlier empty/error messages.

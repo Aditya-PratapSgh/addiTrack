@@ -2,7 +2,7 @@ interface Props { onTask: () => void; onTimetable: () => void; onHabit: () => vo
 
 const ACTIONS = (p: Props): [string, string, string, () => void][] => [
   ['➕', 'Add New Task', 'Title, date, priority', p.onTask],
-  ['🗓️', 'Create Timetable', 'Plan the whole month', p.onTimetable],
+  ['🗓️', 'Create Timetable', 'Plan your weekly routine', p.onTimetable],
   ['🌱', 'Add New Habit', 'Repeat it, tick it daily', p.onHabit],
   ['📅', 'Open Weekly Planner', 'Fit tasks into your week', p.onPlanner],
 ]

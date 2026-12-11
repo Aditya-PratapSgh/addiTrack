@@ -6,13 +6,14 @@ import { byDate, calcStreak } from '../lib/stats'
 import { DSA_SHEET } from '../data/dsaSheet'
 import { FULLSTACK_SHEET } from '../data/fullStackSheet'
 import { fetchProgress, nextUnsolved } from '../lib/sheets'
-import { addScheduleItem, fetchLog, fetchSchedule, logKey, setItemDone, visibleOn, type LogMap } from '../lib/schedule'
+import { addScheduleItem, fetchDone, fetchSchedule, forWeekday, setItemDone, sortDay } from '../lib/schedule'
 import Welcome from './Welcome'
 import QuickActions from './QuickActions'
 import TodaySchedule from './TodaySchedule'
 import UpcomingTasks, { sortUpcoming } from './UpcomingTasks'
 import ProductivitySummary from './ProductivitySummary'
 import ScheduleForm from './ScheduleForm'
+import TimetableManager from './TimetableManager'
 import EmptyState from './EmptyState'
 import ErrorNote from './ErrorNote'
 import { useToast } from './Toast'
@@ -24,10 +25,11 @@ export default function Dashboard({ profile, go, onQuickAdd }: { profile: Profil
   const [tasks, setTasks] = useState<Task[]>([])
   const [progress, setProgress] = useState<SheetProgress[]>([])
   const [items, setItems] = useState<ScheduleItem[]>([])
-  const [log, setLog] = useState<LogMap>(new Map())
+  const [done, setDone] = useState<Set<string>>(new Set())
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [schedErr, setSchedErr] = useState('')
+  const [timetable, setTimetable] = useState(false)
   const [habitForm, setHabitForm] = useState(false)
 
   // Keeps the greeting and the highlighted time slot current while the page stays open.
@@ -36,9 +38,9 @@ export default function Dashboard({ profile, go, onQuickAdd }: { profile: Profil
   const load = () => {
     setLoading(true); setError(''); setSchedErr('')
     fetchTasksRange(shiftDay(today, -89), shiftDay(today, 30)).then(setTasks).catch((e) => setError(e.message)).finally(() => setLoading(false))
-    Promise.allSettled([fetchSchedule(), fetchLog(today, today)]).then(([s, d]) => {
+    Promise.allSettled([fetchSchedule(), fetchDone(today)]).then(([s, d]) => {
       if (s.status === 'fulfilled') setItems(s.value)
-      if (d.status === 'fulfilled') setLog(d.value)
+      if (d.status === 'fulfilled') setDone(d.value)
       const bad = [s, d].find((x) => x.status === 'rejected') as PromiseRejectedResult | undefined
       if (bad) setSchedErr((bad.reason as Error).message)
     })
@@ -65,8 +67,7 @@ export default function Dashboard({ profile, go, onQuickAdd }: { profile: Profil
 
   // ----- today's timetable -----
   const nowMin = now.getHours() * 60 + now.getMinutes()
-  const schedule = visibleOn(items, today, log).filter((i) => log.get(logKey(i.id, today)) !== 'skipped')
-  const done = new Set(schedule.filter((i) => log.get(logKey(i.id, today)) === 'done').map((i) => i.id))
+  const schedule = sortDay(forWeekday(items, parseYMD(today).getDay()))
   const scheduleDone = schedule.filter((i) => done.has(i.id)).length
 
   // ----- DSA practice card -----
@@ -86,7 +87,7 @@ export default function Dashboard({ profile, go, onQuickAdd }: { profile: Profil
 
   async function toggleItem(item: ScheduleItem) {
     const next = !done.has(item.id)
-    const mark = (v: boolean) => setLog((prev) => { const m = new Map(prev); if (v) m.set(logKey(item.id, today), 'done'); else m.delete(logKey(item.id, today)); return m })
+    const mark = (v: boolean) => setDone((prev) => { const s = new Set(prev); if (v) s.add(item.id); else s.delete(item.id); return s })
     mark(next)
     try { await setItemDone(item.id, today, next) } catch (e) { mark(!next); setSchedErr((e as Error).message); return }
     toast(next ? `Done: ${item.title}` : `Marked not done: ${item.title}`, async () => { mark(!next); try { await setItemDone(item.id, today, !next) } catch (e) { setSchedErr((e as Error).message) } })
@@ -103,7 +104,7 @@ export default function Dashboard({ profile, go, onQuickAdd }: { profile: Profil
       <Welcome name={profile.username} now={now} streak={streak} onSettings={() => go('settings')} />
       {error && <ErrorNote message={error} onRetry={load} />}
 
-      <QuickActions onTask={onQuickAdd} onTimetable={() => go('timetable')} onHabit={() => setHabitForm(true)} onPlanner={() => go('planner')} />
+      <QuickActions onTask={onQuickAdd} onTimetable={() => setTimetable(true)} onHabit={() => setHabitForm(true)} onPlanner={() => go('planner')} />
 
       <section className="card fade-up" aria-labelledby="overview-h">
         <h3 id="overview-h" className="mb-3 font-semibold">Today's overview</h3>
@@ -122,7 +123,7 @@ export default function Dashboard({ profile, go, onQuickAdd }: { profile: Profil
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <div className="space-y-3">
           {schedErr && <ErrorNote message={schedErr} onRetry={load} />}
-          <TodaySchedule items={schedule} done={done} nowMin={nowMin} onToggle={toggleItem} onManage={() => go('timetable')} />
+          <TodaySchedule items={schedule} done={done} nowMin={nowMin} onToggle={toggleItem} onManage={() => setTimetable(true)} />
         </div>
         <UpcomingTasks tasks={upcoming} today={today} nowMin={nowMin} onAdd={onQuickAdd} onOpenDay={() => go('day')}
           onComplete={(t) => patch(t, { completed: true }, `Completed: ${t.title}`)} />
@@ -181,6 +182,7 @@ export default function Dashboard({ profile, go, onQuickAdd }: { profile: Profil
         )}
       </div>
 
+      {timetable && <TimetableManager items={items} setItems={setItems} weekday={parseYMD(today).getDay()} onClose={() => setTimetable(false)} />}
       {habitForm && (
         <ScheduleForm kind="habit" onClose={() => setHabitForm(false)}
           onSave={async (v) => { const row = await addScheduleItem(v); setItems((p) => [...p, row]); setHabitForm(false); toast('Habit added') }} />

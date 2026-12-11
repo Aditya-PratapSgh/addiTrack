@@ -8,7 +8,7 @@ const NEEDED: [string, string][] = [
   ['mistakes', 'id'], ['skills', 'id'], ['projects', 'id'], ['project_steps', 'id'],
   ['resources', 'id'], ['mock_rounds', 'id'], ['study_groups', 'id'],
   ['tasks', 'archived'], ['profiles', 'onboarded'], ['task_templates', 'id'], ['sheet_progress', 'problem_id'],
-  ['schedule_items', 'id'], ['schedule_log', 'item_id'], ['schedule_items', 'category,start_date,end_date'], ['schedule_log', 'status'], ['tasks', 'priority,due_time'],
+  ['schedule_items', 'id'], ['schedule_log', 'item_id'], ['tasks', 'priority,due_time'],
   ['dsa_problems', 'id'], ['revision_log', 'id'], ['sheet_progress', 'difficulty,revision_count,next_revision,last_revised'],
 ]
 
