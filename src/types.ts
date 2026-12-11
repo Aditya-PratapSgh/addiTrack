@@ -102,4 +102,6 @@ export interface RevisionLog { id: string; source: 'roadmap' | 'sheet' | 'custom
 export interface ScheduleItem {
   id: string; user_id: string; kind: 'activity' | 'habit'; title: string
   start_time: string | null; end_time: string | null; days: number[]; created_at: string
+  category?: string | null; start_date?: string | null; end_date?: string | null
 }
+export type OccStatus = 'done' | 'skipped' | 'removed'

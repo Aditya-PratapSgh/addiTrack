@@ -498,5 +498,32 @@ create policy "Own schedule log only" on public.schedule_log for all to authenti
   with check (auth.uid() = user_id
               and exists (select 1 from public.schedule_items i where i.id = item_id and i.user_id = auth.uid()));
 
+
+-- ===== v10: monthly timetable =====
+
+-- 1) Activities get a category and an optional active date range.
+--    start_date/end_date null = legacy weekly item (behaves exactly as before).
+--    One-off activity on a date = start_date = end_date = that date, days = {weekday of that date}.
+alter table public.schedule_items add column if not exists category   text;
+alter table public.schedule_items add column if not exists start_date date;
+alter table public.schedule_items add column if not exists end_date   date;
+
+alter table public.schedule_items drop constraint if exists schedule_items_category_len;
+alter table public.schedule_items add constraint schedule_items_category_len
+  check (category is null or char_length(category) <= 40);
+alter table public.schedule_items drop constraint if exists schedule_items_date_range;
+alter table public.schedule_items add constraint schedule_items_date_range
+  check (start_date is null or end_date is null or end_date >= start_date);
+
+create index if not exists schedule_items_user_dates_idx on public.schedule_items (user_id, start_date, end_date);
+
+-- 2) Per-date status on the existing log: 'done' (default, so old rows stay "done"),
+--    'skipped' (this date only) or 'removed' (hidden on this date only).
+alter table public.schedule_log add column if not exists status text not null default 'done';
+alter table public.schedule_log drop constraint if exists schedule_log_status_check;
+alter table public.schedule_log add constraint schedule_log_status_check
+  check (status in ('done', 'skipped', 'removed'));
+
+
 -- Make the API see the new tables/columns immediately
 notify pgrst, 'reload schema';

@@ -5,7 +5,7 @@ import EmptyState from './EmptyState'
 import ErrorNote from './ErrorNote'
 import { useToast } from './Toast'
 import type { ScheduleItem } from '../types'
-import { DAY_FULL, DAY_NAMES, DAY_ORDER, addScheduleItem, daysLabel, deleteScheduleItem, forWeekday, fmtTime, restoreScheduleItem, sortDay, updateScheduleItem } from '../lib/schedule'
+import { isOneOff, DAY_FULL, DAY_NAMES, DAY_ORDER, addScheduleItem, daysLabel, deleteScheduleItem, forWeekday, fmtTime, restoreScheduleItem, sortDay, updateScheduleItem } from '../lib/schedule'
 
 interface Props { items: ScheduleItem[]; setItems: Dispatch<SetStateAction<ScheduleItem[]>>; weekday: number; onClose: () => void }
 
@@ -15,7 +15,8 @@ export default function TimetableManager({ items, setItems, weekday, onClose }: 
   const [day, setDay] = useState(weekday)
   const [form, setForm] = useState<{ kind: 'activity' | 'habit'; item?: ScheduleItem } | null>(null)
   const [error, setError] = useState('')
-  const list = sortDay(forWeekday(items, day))
+  const weeklyOf = (d: number) => forWeekday(items, d).filter((i) => !isOneOff(i))
+  const list = sortDay(weeklyOf(day))
 
   if (form) {
     return (
@@ -47,7 +48,7 @@ export default function TimetableManager({ items, setItems, weekday, onClose }: 
         <div className="flex flex-wrap gap-2" role="group" aria-label="Day of the week">
           {DAY_ORDER.map((d) => (
             <button key={d} onClick={() => setDay(d)} aria-pressed={day === d} aria-label={DAY_FULL[d]} className={`chip !min-w-[3rem] justify-center ${day === d ? 'active' : ''}`}>
-              {DAY_NAMES[d]}{forWeekday(items, d).length > 0 && <span className="ml-1 text-[10px] opacity-70">{forWeekday(items, d).length}</span>}
+              {DAY_NAMES[d]}{weeklyOf(d).length > 0 && <span className="ml-1 text-[10px] opacity-70">{weeklyOf(d).length}</span>}
             </button>
           ))}
         </div>
